@@ -85,9 +85,9 @@
           maxRange: 150, standRange: 128, weight: 2,
           hits: [
             { at: .02, arc: false, kb: 380, hitstop: 6, shake: 8, stun: .4 },
-            { at: .35, arc: false, dmg: 19, kb: 480, kbY: 300, hitstop: 8, shake: 10, stun: .55 },
+            { at: .12, arc: false, dmg: 19, kb: 480, kbY: 300, hitstop: 8, shake: 10, stun: .55 },
           ],
-          sfx: [{ at: .04, key: 'explode', vol: .55 }, { at: .35, key: 'hitbig', vol: .5 }],
+          sfx: [{ at: .04, key: 'explode', vol: .55 }, { at: .12, key: 'hitbig', vol: .5 }],
         },
       ],
     },
@@ -98,8 +98,26 @@
       hit: { w: 122, h: 132, ox: 62, oy: 88 },
       sheets: { idle: 'shanzei1_idle', walk: 'shanzei1_walk', hurt: 'shanzei1_atk', miss: 'shanzei1_miss' },
       idleFps: 6, walkFps: 9.1, atkFps: 17,
-      // 该条只有 0~6 帧有内容，7~9 为空帧（避免战斗中“消失”）
-      atkAnim: { sheet: 'e_shanzeiaction', to: 6, fps: 8 },
+      attacks: [
+        { // 平砍：该条只有 0~6 帧有内容，7~9 为空帧（避免战斗中“消失”）
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_shanzeiaction', to: 6, fps: 8 },
+          dmg: 13, windup: .42, active: .1, recover: .34, cd: .38,
+          maxRange: 122, standRange: 105,
+        },
+        { // 连斩：c2b 那条无帽素材本来就是山贼的，0~19 起手、20~31 收刀连段；
+          // 该表每格底部留 17px 空白（脚底 y=174），用 offsetY 压回地面，否则整段看着像腾空
+          id: 'comboSlash', label: '旋 风 斩',
+          anim: { sheet: 'e_shanzeication2b', from: 0, to: 31, fps: 13, offsetY: 17 },
+          dmg: 13, windup: .5, active: .18, recover: .45, cd: .85,
+          maxRange: 152, standRange: 130,
+          hits: [
+            { at: .02, dmg: 13, kb: 340 },
+            { at: .09, dmg: 15, kb: 380 },
+            { at: .14, dmg: 18, kb: 460, kbY: 90 },
+          ],
+        },
+      ],
       fxScale: 1.35,
       shadow: .95,
     },
@@ -110,19 +128,78 @@
       hit: { w: 132, h: 140, ox: 66, oy: 92 },
       sheets: { idle: 'shanzei2_idle', walk: 'shanzei2_walk', hurt: 'shanzei2_atk', miss: 'shanzei2_miss' },
       idleFps: 6, walkFps: 10, atkFps: 16,
-      atkAnim: { sheet: 'e_shanzeiaction2', to: 6, fps: 7, fxFrom: 7, fxTo: 9 },
+      // 参考山贼：普攻本体动画自带刀光，不跳帧；技能刀光走 fx 叠在身前，不塞进本体。
+      attacks: [
+        { // 普攻：0~5 本体连播（1/3 刀光帧一并播放），与招式同起同收
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_shanzeiaction2', to: 5, fps: 7 },
+          dmg: 15, windup: .48, active: .11, recover: .4, cd: .42,
+          maxRange: 132, standRange: 113,
+          hits: [{ at: 0, dmg: 15, kb: 360 }],
+        },
+        { // 血刃斩：起手帧 0 铺满前摇（.6×7≈4 帧），挥刀帧 2/4 落到判定瞬间；不加 1/3 普攻刀气。血刃刀光 6/7/8 与挥刀同帧叠出，不再"刀放下才出特效"。
+          id: 'bloodSlash', label: '血 刃 斩', weight: 2,
+          anim: { sheet: 'e_shanzeiaction2', frames: [0,0,0,0, 2,4], fps: 7 },
+          dmg: 19, windup: .6, active: .14, recover: .46, cd: .9,
+          maxRange: 168, standRange: 140,
+          // 帧6/7/8 = 血刃刀光→血溅，推到身前 offX 避免叠在自己身上；fps 拉高让特效短促不与下一动作脱节
+          fx: [{ at: 0, sheet: 'e_shanzeiaction2', frames: [6, 7, 8], fps: 18, offX: 120, z: 55, blend: 'lighter' }],
+          hits: [{ at: 0, dmg: 19, kb: 460, kbY: 80, arc: false }],
+        },
+      ],
       fxScale: 1.4,
       shadow: 1.0,
     },
     muxiaokui: {
-      label: '鬼差', hp: 88, speed: 146, scale: 1.95, hurtH: 184,
+      label: '木小魁', hp: 88, speed: 146, scale: 1.95, hurtH: 184,
       range: 196, dmg: 16, windup: .56, active: .13, recover: .46, cd: .5,
       body: 100, kbRes: .7, mpGain: 7,
       hit: { w: 210, h: 128, ox: 116, oy: 96 },
       sheets: { idle: 'muxiaokui_idle', walk: 'muxiaokui_walk1', hurt: 'muxiaokui_atk', miss: 'muxiaokui_miss' },
       idleFps: 5.5, walkFps: 9.8, atkFps: 15,
-      // 该条 8 帧起夹着大量近空帧与纯特效帧（45 帧起还是全黑底），只取 0~7 的角色动作
-      atkAnim: { sheet: 'e_muxiaokuiaction', to: 7, fps: 7 },
+      // 该条 45~59 帧是全黑底，三段招式都避开该区间
+      attacks: [
+        { // 0~7 角色挥剑起手
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_muxiaokuiaction', from: 0, to: 7, fps: 9 },
+          dmg: 16, windup: .56, active: .13, recover: .46, cd: .5,
+          maxRange: 200, standRange: 170,
+          hits: [{ at: .05, kb: 360 }],
+        },
+        { // 24~28 角色连续剑击；只保留 29~31 黄X闪光 + 43 红X，去掉 32~36/44 月牙与金环。
+          id: 'goldSlash', label: '葵 连斩',
+          anim: { sheet: 'e_muxiaokuiaction', from: 24, to: 28, fps: 11 },
+          dmg: 18, windup: .6, active: .15, recover: .5, cd: .85, weight: 3,
+          maxRange: 210, standRange: 175,
+          // 第一段击退压到 60，避免把人打飞导致第二段判定落空；特效缩短到判定瞬间播完。
+          hits: [
+            { at: 0, dmg: 18, kb: 60 }, { at: .45, dmg: 20, kb: 460 },
+          ],
+          fx: [
+            { at: 0, sheet: 'e_muxiaokuiaction', frames: [29, 30, 31], fps: 20, z: 55, blend: 'lighter', offX: 96 },
+            { at: .45, sheet: 'e_muxiaokuiaction', frames: [43], fps: 20, z: 55, blend: 'lighter', offX: 120 },
+          ],
+        },
+        { // 葵剑气：只用帧 64 直刺，去掉剑尖斜对玩家的帧 60。offsetY 把腾空压低（帧64 底部离格底约55源像素），剑尖才够得到地面的 soul。
+          id: 'blueWave', label: '葵 剑气',
+          anim: { sheet: 'e_muxiaokuiaction', frames: [64,64], fps: 6, offsetY: 40 },
+          dmg: 24, windup: .4, active: .18, recover: .56, cd: 1.1, weight: 2,
+          maxRange: 260, standRange: 210,
+          // 两段独立判定（各带自己的 hitSet，能各扣一次）：第一段本体刺击，击退压低别把人打飞；第二段是飞出去的蓝剑气，判定框推到更远的身前，末段给大击退。
+          hits: [
+            { at: .12, dmg: 14, kb: 60, kbY: 0, hitstop: 8, shake: 8, arc: false },
+            { at: .4, dmg: 16, kb: 500, kbY: 100, hitstop: 12, shake: 10, arc: false,
+              // 框覆盖身前 0~300（ox150 ± w/2=150），贴近 muxiaokui 的目标也吃得到剑气那段
+              hit: { w: 300, h: 140, ox: 150, oy: 96 } },
+          ],
+          fx: [
+            // 65~72 蓝剑气弧光，跟判定同步刺出
+            { at: .12, sheet: 'e_muxiaokuiaction', frames: [65,66,67,68,69,70,71,72], fps: 10, z: 55, blend: 'lighter' },
+            // 73/74 蓝鸟=守护神 pose，落地后单独放慢展示；snap:false 才不会被挤回判定 at:.12
+            { at: .32, sheet: 'e_muxiaokuiaction', frames: [73,74], fps: 4, z: 55, blend: 'lighter', snap: false },
+          ],
+        },
+      ],
       fxScale: 1.5,
       shadow: 1.15,
     },
@@ -133,7 +210,25 @@
       hit: { w: 128, h: 130, ox: 62, oy: 84 },
       sheets: { idle: 'yingmei_idle', walk: 'yingmei_walk', hurt: 'yingmei_atk', miss: 'yingmei_miss' },
       idleFps: 7, walkFps: 8.3, atkFps: 20,
-      atkAnim: { sheet: 'e_yingmeiaction', to: 14, fps: 18 },
+      attacks: [
+        { // 0~14 角色挥爪起手
+          id: 'claw', weight: 4,
+          anim: { sheet: 'e_yingmeiaction', from: 0, to: 14, fps: 18 },
+          dmg: 14, windup: .34, active: .09, recover: .3, cd: .34,
+          maxRange: 122, standRange: 104,
+          hits: [{ at: .03, kb: 300 }],
+        },
+        { // 本体挥爪 0~12；刀气命中帧 21~23 直接在判定那一帧叠出，不提前铺整段。
+          id: 'moonClaw', label: '影 月牙',
+          anim: { sheet: 'e_yingmeiaction', to: 12, fps: 16 },
+          dmg: 18, windup: .44, active: .11, recover: .5, cd: .7, weight: 2,
+          maxRange: 160, standRange: 130,
+          // 本体 0~12(fps16→实际18.8)：windup .374s 已播到第7帧，第9帧挥爪命中约在 attack .12s。
+          // 判定与刀气都压在这一帧，刀气只取 21~23 三帧，不提前铺开也不拖尾。
+          fx: [{ at: .12, sheet: 'e_yingmeiaction', frames: [21, 22, 23], fps: 16, z: 55, blend: 'lighter', offX: 36 }],
+          hits: [{ at: .12, dmg: 18, kb: 380, kbY: 60, arc: false }],
+        },
+      ],
       fxScale: 1.35,
       shadow: .62, dash: true,
     },
@@ -144,8 +239,8 @@
       hit: { w: 246, h: 200, ox: 128, oy: 130 },
       sheets: { idle: 'slashguichai_idle', walk: 'slashguichai_walk', hurt: 'slashguichai_atk', miss: 'slashguichai_miss' },
       idleFps: 4.6, walkFps: 8.3, atkFps: 13,
-      // 只有 5 帧角色动作（慢速重劈），帧率压低 → 挥砍正好落在判定帧上
-      atkAnim: { sheet: 'e_slashguichaiaction', to: 4, fps: 7, fxFrom: 5, fxTo: 8 },
+      // 0~4 角色举镰→劈下（第 3 帧是倒立，跳过），5~8 刀光特效；命中瞬间整段叠出
+      atkAnim: { sheet: 'e_slashguichaiaction', to: 4, fps: 11, skipFrames: [3], fxFrom: 5, fxTo: 8 },
       fxScale: 2.0,
       shadow: 1.95, elite: true,
     },
@@ -168,7 +263,39 @@
       hit: { w: 168, h: 140, ox: 84, oy: 94 },
       sheets: { idle: 'baijianke_idle', walk: 'baijianke_walk', hurt: 'baijianke_atk', miss: 'baijianke_miss' },
       idleFps: 6.4, walkFps: 8.3, atkFps: 18,
-      atkAnim: { sheet: 'e_baijianke_action', to: 7, fps: 10, fxFrom: 10, fxTo: 19 },
+      // 普攻用 action 0~1 拔刀；疾斩用 action 冲刺斩，腾斩用 action2 跃起挥刀。
+      attacks: [
+        { // 普攻：e_baijianke_action 0~1 拔刀起手
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_baijianke_action', to: 1, fps: 8 },
+          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [13], fps: 12, z: 55, blend: 'lighter' }],
+          dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
+          maxRange: 152, standRange: 130,
+        },
+        { // 疾斩：action 0~4 是冲刺挥刀本体；5~8 是多个灰色残影小人叠影（不能当本体，否则身上挂小人）
+          // 放慢到 fps6 让 0起手→1蓄力→2~3冲刺残影→4挥刀 的过渡看得清，不再一闪而过
+          id: 'dashSlash', label: '疾 斩', weight: 3,
+          anim: { sheet: 'e_baijianke_action', to: 4, fps: 6 },
+          dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
+          maxRange: 152, standRange: 130,
+          hits: [{ at: .04, arc: false }],
+          // 刀气用 17/18 白色勾玉月牙（14 是金色椭圆环，太土不用）。
+          // offX:110 把月牙推到身前(soul 方向)，不再贴在白剑客身上；baseFace:-1 抵消 face 镜像让刃口朝玩家。
+          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [17, 18], fps: 12, offX: 110, z: 55, blend: 'lighter', baseFace: -1 }],
+          rush: { at: 0, vx: 190 },
+        },
+        { // 腾斩：action2 0~4 跃起挥刀本体；5~6 是残影小人叠影不当本体；刀气命中叠出
+          // 同样放慢到 fps6 做过渡
+          id: 'airSlash', label: '腾 斩', weight: 3,
+          anim: { sheet: 'e_baijianke_action2', to: 4, fps: 6 },
+          dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
+          maxRange: 152, standRange: 130,
+          hits: [{ at: .04, arc: false }],
+          // action2 表 13/14 是空帧，拿 action 表的白色月牙 17/18 来叠；offX 推到身前朝 soul
+          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [17, 18], fps: 12, offX: 110, z: 55, blend: 'lighter', baseFace: -1 }],
+          rush: { at: 0, vx: 190 },
+        },
+      ],
       fxScale: 1.4,
       shadow: .9,
     },
@@ -179,8 +306,45 @@
       hit: { w: 156, h: 148, ox: 78, oy: 100 },
       sheets: { idle: 'xingmang_idle', walk: 'xingmang_walk', hurt: 'xingmang_atk', miss: 'xingmang_miss' },
       idleFps: 6.6, walkFps: 8.3, atkFps: 18,
-      // 反星刃整条都含角色动作帧；104~119 是“举刃→劈下→收势”的一段完整挥击
-      atkAnim: { sheet: 'e_xingmang-fanxing-ren', from: 104, to: 119, fps: 20 },
+      // 星芒是「站在原地操纵面前的剑」，素材拆两张表：
+      //   fanxing-ren  = 角色本体（举剑→挥手→收势），fangxing-jian = 纯飞剑/剑气特效（角色不在画面上）。
+      // 所以飞剑特效走 fx 事件叠在身前，不能当成本体 clip。
+      attacks: [
+        { // 御剑突刺：远程。本体 0~14 = 角色+竖在身前的大剑（与走路同一把）；15~22 大剑化剑气飞旋（衔接）。
+          // 飞剑表 2~23 = 同一把剑飞出后的细长小剑；避开 0~1 粗月牙（会叠成两把剑）和 24 纯黑帧。
+          id: 'swordThrust', weight: 3,
+          anim: { sheet: 'e_xingmang-fanxing-ren', from: 0, to: 22, fps: 13 },
+          dmg: 17, windup: .42, active: .14, recover: .32, cd: .7,
+          minRange: 90, maxRange: 340, standRange: 250,
+          hit: { w: 150, h: 130, ox: 165, oy: 96 },
+          // 本体 0~22 共 23 帧；飞剑 2~24 同为 23 帧，与本体同起同收。
+          fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian', from: 2, to: 24, fps: 13, scale: 1.1, offX: 70, offY: -96, z: 55, blend: 'lighter' }],
+          hits: [{ at: 0, dmg: 17, kb: 460, kbY: 90, hitstop: 8, shake: 9, arc: false }],
+        },
+        { // 万剑归宗（重设计）：本体帧 0~14 是站姿、15~24 才是御剑挥手。站姿铺满前摇(.42×13≈5.5帧)，判定瞬间起播挥手，不再前摇就挥完。
+          id: 'swordFlurry', label: '御 剑 · 万 剑 归 宗', weight: 2,
+          anim: { sheet: 'e_xingmang-fanxing-ren', frames: [0,0,0,0,0,0, 15,16,17,18,19,20,21,22,23,24], fps: 13 },
+          dmg: 17, windup: .42, active: .14, recover: .32, cd: 1.1,
+          minRange: 90, maxRange: 340, standRange: 250,
+          hit: { w: 230, h: 200, ox: 165, oy: 96 },
+          // 特效按视频帧序抽帧压到 attack 窗口内(12帧÷30fps≈0.4s)：帧0 实体大剑 → 交叉剑气抽帧 → 白色光柱收尾。
+          // 原来 31 帧放 1 秒多，判定 at:0 命中一次就结算完，后面全是"扣完血还在放"，所以抽帧缩短、life 同步收回。
+          fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian',
+                 frames: [0,0,0, 104,109,114,119,124,126, 128,130,132],
+                 fps: 30, scale: 1.6, offX: 70, offY: -96, z: 55, blend: 'lighter', snap: false }],
+          hits: [{ at: 0, dmg: 17, kb: 460, kbY: 90, arc: false, life: .4 }],
+        },
+        { // 反星刃：近身。本体 104~109 角色挥剑（110+ 是收势站立），飞剑表 51~63 是同一把剑化成的弧形剑气
+          id: 'fanXing', label: '反 星 刃', weight: 2,
+          anim: { sheet: 'e_xingmang-fanxing-ren', from: 104, to: 109, fps: 16 },
+          dmg: 16, windup: .38, active: .12, recover: .32, cd: .6,
+          maxRange: 146, standRange: 126,
+          hit: { w: 156, h: 148, ox: 78, oy: 100 },
+          // 本体 104~109 共 6 帧；弧形剑气 51~56 同为 6 帧，与本体同起同收。
+          fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian', frames: [51, 52, 53, 54, 55, 56], fps: 16, scale: 1.0, offX: 62, offY: -84, z: 55, blend: 'lighter' }],
+          hits: [{ at: 0, dmg: 16, kb: 420, kbY: 70, hitstop: 7, shake: 8, arc: false }],
+        },
+      ],
       fxScale: 1.5,
       shadow: .95,
     },
@@ -191,7 +355,7 @@
       hit: { w: 136, h: 136, ox: 64, oy: 84 },
       sheets: { idle: 'triyingmei_idle', walk: 'triyingmei_walk', hurt: 'triyingmei_atk', miss: 'triyingmei_miss' },
       idleFps: 7, walkFps: 8.3, atkFps: 19,
-      atkAnim: { sheet: 'e_yingmeiaction', to: 14, fps: 17 },
+      // 无专属 fx 动作条（3yingmei 是站立图），不用影魅的动作条；回退到 own idle 兜底
       fxScale: 1.35,
       shadow: .66, dash: true,
     },
@@ -202,8 +366,16 @@
       hit: { w: 184, h: 170, ox: 92, oy: 116 },
       sheets: { idle: 'zuoshang_idle', walk: 'zuoshang_walk', hurt: 'zuoshang_atk', miss: 'zuoshang_miss' },
       idleFps: 5, walkFps: 5.6, atkFps: 14,
-      // 拔刀 5 帧 + 整条金色斩击特效帧
-      atkAnim: { sheet: 'e_shanggongji', to: 4, fps: 8, fxFrom: 5, fxTo: 34 },
+      // 普攻：shanggongji 前 5 帧角色拔刀起手；5~34 是金色斩击特效，按用户要求不加
+      attacks: [
+        {
+          id: 'swiftDraw',
+          anim: { sheet: 'shanggongji', to: 4, fps: 8 },
+          dmg: 25, windup: .5, active: .2, recover: .55, cd: 1.1,
+          maxRange: 200, standRange: 170,
+          rush: { at: .04, vx: 230 },
+        },
+      ],
       fxScale: 1.7,
       shadow: 1.45, elite: true,
     },
@@ -215,10 +387,325 @@
       // 原 atk 指向的 zangwudi_skill 在 manifest 里不存在，改用基础形态的受击图
       sheets: { idle: 'zangwudi_idle', walk: 'zangwudi_walk', hurt: 'zangwudi_atk', miss: 'zangwudi_miss' },
       idleFps: 4.2, walkFps: 8.3, atkFps: 12,
-      // 29 帧之后是大片全黑底特效帧，特效只取 29~34
-      atkAnim: { sheet: 'e_zangwudiaction', to: 28, fps: 19, fxFrom: 29, fxTo: 34 },
+      // 0~17 角色拔刀挥斩，18~34 血光/爆裂特效；24~28 是黑影巨人（黑衣+两侧灰白巨手），62~69 是月牙弧
+      atkAnim: { sheet: 'e_zangwudiaction', to: 17, fps: 19, fxFrom: 18, fxTo: 34 },
+      attacks: [
+        { // 常规斩：本体只取 0~15 的拔刀挥斩，去掉 16/17 的大片白色刀光轨迹（普攻不该带白光）；单段判定。
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_zangwudiaction', to: 15, fps: 19 },
+          dmg: 30, windup: .78, active: .16, recover: .62, cd: .5,
+          maxRange: 250, standRange: 210,
+          hits: [{ at: 0, kb: 480, kbY: 60, arc: false }],
+        },
+        { // 小技能·月牙：62~69 是真正的黑色月牙弧；71~89 是白烟爆裂，与斩击太像，不再用
+          id: 'moonSlash', label: '月 牙', weight: 1,
+          anim: { sheet: 'e_zangwudiaction', from: 60, to: 61, fps: 9 },
+          dmg: 24, windup: .6, active: .16, recover: .5, cd: .7,
+          maxRange: 280, standRange: 230,
+          fx: [
+            { at: .02, sheet: 'e_zangwudiaction', frames: [29, 30], fps: 10, scale: 1.4, offX: 130, offY: -150, z: 55, blend: 'lighter' },
+            { at: .06, sheet: 'e_zangwudiaction', from: 62, to: 69, fps: 14, scale: 1.6, offX: 150, offY: -160, z: 56, blend: 'source-over' },
+          ],
+        },
+        { // 技能·幽影：0~8 拔刀 + 24~28 黑影巨人（黑色主体必须 source-over，lighter 会整块消失）
+          id: 'shadowSkill', label: '幽 影', weight: 2,
+          anim: { sheet: 'e_zangwudiaction', from: 0, to: 8, fps: 15 },
+          dmg: 34, windup: .85, active: .2, recover: .65, cd: 1.4,
+          maxRange: 290, standRange: 240,
+          hit: { w: 320, h: 340, ox: 160, oy: 180 },
+          fx: [
+            { at: .04, sheet: 'e_zangwudiaction', frames: [24, 25, 26, 27, 28], fps: 12, scale: 3.2, offX: 130, offY: 96, z: -5, blend: 'source-over' },
+            { at: .1, sheet: 'e_zangwudiaction', from: 31, to: 34, fps: 16, scale: 1.35, offX: 90, offY: -120, z: 56, blend: 'lighter' },
+          ],
+          hits: [{ at: .1, dmg: 34, kb: 520, kbY: 140, hitstop: 7, shake: 8 }],
+        },
+      ],
       fxScale: 2.8,
       shadow: 2.9, boss: true,
+    },
+    changhong: {
+      label: '长虹', hp: 130, speed: 188, scale: 2.0, hurtH: 186,
+      range: 224, dmg: 18, windup: .5, active: .13, recover: .42, cd: .5,
+      body: 104, kbRes: .8, mpGain: 8,
+      hit: { w: 200, h: 150, ox: 104, oy: 100 },
+      sheets: { idle: 'changhong_idle', walk: 'changhong_walk', hurt: 'changhong_hurt', miss: 'changhong_miss' },
+      idleFps: 6, walkFps: 8, atkFps: 15,
+      // changhong.png 行走图前 8 格是空行；8~15 与 16~23 是镜像两段。
+      // baseFace=1 要配朝右的 16~23，取 8~15 会倒着走
+      walkFrames: [16, 17, 18, 19, 20, 21, 22, 23],
+      // action 表是「角色持枪 + 纯特效」同表混排：0~22 横扫枪、23~31 枪气/火花、
+      // 32~55 连刺枪、56~89 大范围蓝色雷电（纯特效）。按三段拆成三招。
+      attacks: [
+        { // 普攻：起手/拉枪帧 32~35 铺满前摇（.5×14=7 帧），判定瞬间切到帧 36 枪上挑才造成伤害（原来判定太早，枪还没挑起就结算）。不加 fx，保持普攻干净。
+          id: 'thrust', weight: 4,
+          anim: { sheet: 'e_changhongaction', frames: [32,32,32,32, 33,34,35, 36,37,38,39], fps: 14, baseFace: 1 },
+          dmg: 18, windup: .5, active: .13, recover: .42, cd: .55,
+          maxRange: 224, standRange: 190,
+          hits: [{ at: 0, dmg: 18, kb: 360, life: .3 }],
+        },
+        { // 连刺：小伤害多段判定。原本三段 dmg15/17/20 太重，且第三段 at:.78 超出 attack 阶段(.24+.45≈.6s)永远不触发。
+          id: 'sweep', label: '连 刺',
+          anim: { sheet: 'e_changhongaction', to: 18, fps: 11, baseFace: 1 },
+          dmg: 9, windup: .5, active: .24, recover: .45, cd: .9,
+          maxRange: 224, standRange: 190,
+          fx: [{ at: 0, sheet: 'e_changhongaction', from: 19, to: 31, fps: 11, z: 55, blend: 'lighter', baseFace: 1 }],
+          // 五段都在 attack 阶段内(.6s)；单段伤害压到 8~10，前四段击退很小避免把人推出框，末段才给正常击退。
+          hits: [
+            { at: 0, dmg: 8, kb: 50, arc: false },
+            { at: .12, dmg: 9, kb: 50, arc: false },
+            { at: .24, dmg: 9, kb: 50, arc: false },
+            { at: .36, dmg: 10, kb: 60, arc: false },
+            { at: .48, dmg: 10, kb: 360, kbY: 60, arc: false },
+          ],
+        },
+      ],
+      fxScale: 1.5,
+      shadow: 1.1,
+    },
+    guichai: {
+      label: '鬼差', hp: 88, speed: 168, scale: 2.0, hurtH: 178,
+      range: 126, dmg: 17, windup: .52, active: .13, recover: .42, cd: .55,
+      body: 102, kbRes: .88, mpGain: 6,
+      hit: { w: 136, h: 142, ox: 70, oy: 92 },
+      sheets: { idle: 'guichai_idle', hurt: 'guichai_atk', miss: 'guichai_miss' },
+      idleFps: 6, atkFps: 14,
+      attacks: [
+        { // 0~2 只是举武器静止帧，3~7 才是举斧→挥砍→收势的完整攻击；8~9 是刀光空帧不含角色
+          id: 'axe', weight: 4,
+          anim: { sheet: 'e_guichaiaction', from: 3, to: 7, fps: 12 },
+          dmg: 17, windup: .52, active: .13, recover: .42, cd: .55,
+          maxRange: 138, standRange: 118,
+          hits: [{ at: .05, kb: 360 }],
+        },
+      ],
+      fxScale: 1.4,
+      shadow: 1.0,
+    },
+    lightguichai: {
+      label: '光鬼差', hp: 82, speed: 200, scale: 1.95, hurtH: 174,
+      range: 120, dmg: 14, windup: .4, active: .11, recover: .34, cd: .45,
+      body: 96, kbRes: .92, mpGain: 6,
+      hit: { w: 124, h: 132, ox: 62, oy: 88 },
+      sheets: { idle: 'lightguichai_idle', hurt: 'lightguichai_atk', miss: 'lightguichai_miss' },
+      idleFps: 6, atkFps: 15,
+      attacks: [
+        { // 0~3 角色快斩，4~5 刀光
+          id: 'dashSlash', weight: 4,
+          anim: { sheet: 'e_lightguichaiaction', from: 0, to: 3, fps: 9, fxFrom: 4, fxTo: 5 },
+          dmg: 14, windup: .4, active: .11, recover: .34, cd: .45,
+          maxRange: 132, standRange: 112,
+          rush: { at: 0, vx: 210 },
+          hits: [{ at: .03, kb: 340 }],
+        },
+      ],
+      fxScale: 1.4,
+      shadow: .95,
+    },
+    yancui: {
+      label: '烟翠', hp: 96, speed: 182, scale: 1.95, hurtH: 176,
+      range: 130, dmg: 16, windup: .46, active: .12, recover: .38, cd: .52,
+      body: 98, kbRes: .9, mpGain: 6,
+      hit: { w: 130, h: 138, ox: 66, oy: 90 },
+      sheets: { idle: 'yancui_idle', walk: 'yancui_walk', hurt: 'yancui_atk', miss: 'yancui_miss' },
+      idleFps: 6, walkFps: 9, atkFps: 14,
+      // yancui.png 8列4行，首行和末行为空，取中间两行做行走
+      walkFrames: [8, 9, 10, 11, 12, 13, 14, 15],
+      attacks: [
+        { // 普攻：站姿帧 5 铺满前摇（.46×11≈5 帧），判定瞬间切帧 6 挥剑、随后回帧 5 收势。帧 7/8 本体自带紫光，普攻不取，保持干净。
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_yancuiattack', frames: [5,5,5,5,5, 6,5], fps: 11 },
+          dmg: 16, windup: .46, active: .12, recover: .38, cd: .52,
+          maxRange: 142, standRange: 120,
+          hits: [{ at: 0, kb: 350 }],
+        },
+        { // 紫刃：站姿帧 5 铺满前摇，判定瞬间起挥剑 6/7/8；紫光特效补回完整段 14~19（X 光→碎裂），避免只剩三帧太短。
+          id: 'violetSlash', label: '紫 刃', weight: 2,
+          anim: { sheet: 'e_yancuiattack', frames: [5, 5, 5, 6, 7, 8], fps: 6 },
+          dmg: 18, windup: .5, active: .14, recover: .5, cd: .8,
+          maxRange: 170, standRange: 140,
+          fx: [{ at: 0, sheet: 'e_yancuiattack', frames: [14, 15, 16, 17, 18, 19], fps: 22, scale: 1.1, offX: 70, offY: -90, z: 55, blend: 'lighter' }],
+          hits: [{ at: 0, dmg: 18, kb: 390, arc: false }],
+        },
+      ],
+      fxScale: 1.5,
+      shadow: 1.0,
+    },
+    moon: {
+      label: '月', hp: 116, speed: 174, scale: 2.0, hurtH: 182,
+      range: 136, dmg: 20, windup: .56, active: .14, recover: .46, cd: .62,
+      body: 106, kbRes: .82, mpGain: 8,
+      hit: { w: 140, h: 146, ox: 72, oy: 96 },
+      sheets: { idle: 'moon_idle', hurt: 'moon_atk', miss: 'moon_miss' },
+      idleFps: 6, atkFps: 13,
+      fxScale: 1.5,
+      shadow: 1.05,
+    },
+    sun: {
+      label: '日', hp: 124, speed: 166, scale: 2.05, hurtH: 186,
+      range: 140, dmg: 22, windup: .6, active: .16, recover: .5, cd: .68,
+      body: 112, kbRes: .8, mpGain: 8,
+      hit: { w: 150, h: 156, ox: 78, oy: 100 },
+      sheets: { idle: 'sun_idle', hurt: 'sun_atk', miss: 'sun_miss' },
+      idleFps: 6, atkFps: 12,
+      attacks: [
+        { // 日普攻：本体 0~7；特效只用用户指定的金色圆形凤凰纹 8~14，去掉 15 之后的火焰升头。
+          id: 'sunStrike', weight: 3,
+          anim: { sheet: 'e_sunaction1', from: 0, to: 7, fps: 9 },
+          dmg: 22, windup: .6, active: .16, recover: .5, cd: .68,
+          maxRange: 154, standRange: 130,
+          fx: [{ at: 0, sheet: 'e_sunaction1', frames: [8, 9, 10, 11, 12, 13, 14], fps: 9, z: -1, blend: 'source-over' }],
+          hits: [{ at: 0, kb: 440, kbY: 120, hitstop: 6, shake: 7 }],
+        },
+        { // 烈阳：起手帧 0~3 铺满前摇（.68×12≈8 帧），判定瞬间起播帧 12~17 的跃起劈砍（原来前摇只播到帧 8，劈砍在判定之后 → 没伤害）；判定 life 覆盖整段劈砍。
+          id: 'sunBurst', label: '烈 阳',
+          anim: { sheet: 'e_sunaction2', frames: [0,0,0,0,0,0,0,0, 12,13,14,15,16,17], fps: 12 },
+          dmg: 25, windup: .68, active: .18, recover: .5, cd: 1.0,
+          maxRange: 168, standRange: 140, weight: 2,
+          // 火焰只留爆发最盛的 55/56 两帧，跟着判定同步叠出
+          fx: [{ at: 0, sheet: 'e_sunaction2', frames: [55, 56], fps: 12, z: -1, blend: 'source-over' }],
+          hits: [{ at: 0, dmg: 25, kb: 500, kbY: 160, arc: false, life: .5 }],
+        },
+        { // sundrawsword 0~7 本体拔刀，8~14 火焰剑气
+          id: 'drawFlame', label: '拔 炎',
+          anim: { sheet: 'e_sundrawsword', from: 0, to: 7, fps: 10, fxFrom: 8, fxTo: 14 },
+          dmg: 21, windup: .5, active: .14, recover: .46, cd: .8,
+          maxRange: 160, standRange: 134, weight: 2,
+          hits: [{ at: .05, dmg: 21, kb: 420, kbY: 90 }],
+        },
+      ],
+      fxScale: 1.5,
+      shadow: 1.1,
+    },
+    yuyao: {
+      label: '玉妖', hp: 100, speed: 172, scale: 2.0, hurtH: 180,
+      range: 132, dmg: 18, windup: .52, active: .13, recover: .44, cd: .6,
+      body: 102, kbRes: .86, mpGain: 7,
+      hit: { w: 138, h: 144, ox: 70, oy: 94 },
+      sheets: { idle: 'yuyao_idle', hurt: 'yuyao_atk', miss: 'yuyao_miss' },
+      idleFps: 6, atkFps: 12,
+      attacks: [
+        { // 普攻：抬腿起手帧铺满前摇（12 帧，22fps÷.85≈26fps → .44s），判定瞬间起第一脚；去掉中间收腿过渡，两脚 6~8/12~16 都在判定 life 内播完 —— 第二脚有伤害覆盖，但仍是单段扣血，不多段。
+          id: 'yaoSlash', weight: 4,
+          anim: { sheet: 'e_yuyaoattack', frames: [0,0,0,1,2,3,4,5,5,5,5,5, 6,7,8, 12,13,14,15,16], fps: 22 },
+          dmg: 18, windup: .52, active: .13, recover: .44, cd: .6,
+          maxRange: 146, standRange: 122,
+          hits: [{ at: 0, dmg: 18, kb: 380, kbY: 60, life: .55 }],
+        },
+      ],
+      fxScale: 1.5,
+      shadow: 1.05,
+    },
+    biaoshi14: {
+      label: '镖师', hp: 108, speed: 176, scale: 2.0, hurtH: 180,
+      range: 132, dmg: 18, windup: .5, active: .13, recover: .42, cd: .58,
+      body: 104, kbRes: .86, mpGain: 7,
+      hit: { w: 136, h: 142, ox: 70, oy: 94 },
+      sheets: { idle: 'biaoshi14_idle', walk: 'biaoshi14_walk', hurt: 'biaoshi14_atk', miss: 'biaoshi14_miss' },
+      idleFps: 6, atkFps: 12,
+      walkFrames: [8,9,10,11,12,13,14,15], walkFps: 8, baseFace: -1,
+      attacks: [
+        { // 普攻：0~5 角色挥刀，叠 6~8 白色刀光做挥刀过渡（之前空挥看着卡卡的）
+          id: 'blade', weight: 4,
+          anim: { sheet: 'e_biaoshi14action', from: 0, to: 5, fps: 10, baseFace: -1 },
+          dmg: 18, windup: .5, active: .13, recover: .42, cd: .58,
+          maxRange: 142, standRange: 120,
+          // 6~8 素材朝右，baseFace:1 不镜像即朝玩家(soul)，补足 0~5 挥刀的刀光过渡
+          fx: [
+            { at: .02, sheet: 'e_biaoshi14action', frames: [6,7,8], fps: 16, z: 55, blend: 'lighter', baseFace: 1 },
+          ],
+          hits: [{ at: .04, kb: 380 }],
+        },
+        { // 气刃斩：本体 0~5，叠三道错开的刀气，全部朝玩家(soul)
+          id: 'qiBlade', label: '气 刃 斩', weight: 2,
+          anim: { sheet: 'e_biaoshi14action', from: 0, to: 5, fps: 10, baseFace: -1 },
+          dmg: 20, windup: .54, active: .14, recover: .46, cd: .85,
+          maxRange: 168, standRange: 140,
+          // 三道刀气用不同帧、不同起始时间错开：6~8 刀光弧素材朝右(baseFace:1 不镜像)、
+          // 11~12 弧素材朝左(baseFace:-1 镜像)、28~29 月牙弧朝左(baseFace:-1 镜像)，
+          // 最终都翻成朝玩家(soul)，交错但方向一致，不再只有一道
+          fx: [
+            { at: .02, sheet: 'e_biaoshi14action', frames: [6,7,8], fps: 16, z: 55, blend: 'lighter', baseFace: 1 },
+            { at: .06, sheet: 'e_biaoshi14action', frames: [11,12], fps: 16, z: 55, blend: 'lighter', baseFace: -1 },
+            { at: .10, sheet: 'e_biaoshi14action', frames: [28,29], fps: 16, z: 55, blend: 'lighter', baseFace: -1 },
+          ],
+          hits: [{ at: .06, dmg: 20, kb: 440, kbY: 70, arc: false }],
+        },
+        { // 连斩：本体 39/42~49 站立拔刀挥刀、50~54 腾空挥砍。
+          // 帧 40~41 是蓝月牙特效，必须 skip 掉，否则本体持刀后会闪一下月牙再挥刀，看着就是断档。
+          // 放慢到 fps8 + 后摇 1.05，让 14 帧本体动画（39,42~54）完整播完：
+          // 14帧@(8/.85≈9.41fps)=1.49s ≈ windup .459+active .136+recover .893，
+          // 挥刀段和腾空段都留出过渡，腾空不再是一闪而过的结果。
+          id: 'combo', label: '追 风 连 斩', weight: 2,
+          anim: { sheet: 'e_biaoshi14action', from: 39, to: 54, fps: 8, baseFace: -1, skipFrames: [40, 41] },
+          dmg: 20, windup: .54, active: .16, recover: 1.05, cd: .8,
+          maxRange: 158, standRange: 132,
+          fx: [
+            // 白刀气：attack 一开始就放（拔刀后、腾空前），offX:40 沿朝向往 soul 挪，baseFace:-1 朝 soul。
+            // 本体帧 50 起腾空，放慢后对应 fx.at≈.49s；白刀气取 29~32 四帧@16fps=.25s，在腾空前播完。
+            { at: 0, sheet: 'e_biaoshi14action', frames: [29,30,31,32], fps: 20, z: 55, blend: 'lighter', baseFace: -1, offX: 40 },
+            // 蓝月牙：.52s 腾空后收尾，attack 窗口 active+recover≈1.03s，事件能触发且与白刀气错开
+            { at: .52, sheet: 'e_biaoshi14action', frames: [55,56,57], fps: 18, z: 55, blend: 'lighter', baseFace: -1 },
+          ],
+          // 第一段击退压到 60：间隔 .52 秒，原来 kb400 会把人打飞导致第二段落空；末段保留击飞。
+          hits: [{ at: .04, kb: 60 }, { at: .52, dmg: 22, kb: 460, kbY: 80, arc: false }],
+        },
+      ],
+      fxScale: 1.4,
+      shadow: 1.0,
+    },
+    fatthin: {
+      label: '牌影', hp: 88, speed: 166, scale: 2.0, hurtH: 180,
+      range: 140, dmg: 18, windup: .5, active: .14, recover: .46, cd: .7,
+      body: 100, kbRes: .85, mpGain: 7,
+      hit: { w: 150, h: 156, ox: 78, oy: 100 },
+      sheets: { idle: 'fatthin_idle' },
+      baseFace: -1,
+      idleFps: 7, atkFps: 11,
+      walkFrames: [0, 1, 2, 3],
+      attacks: [
+        {
+          id: 'thinSlash', label: '瘦 斩',
+          anim: { sheet: 'fatthin_idle', from: 0, to: 3, fps: 8, baseFace: -1 },
+          dmg: 18, windup: .5, active: .14, recover: .46, cd: .7,
+          maxRange: 148, standRange: 126,
+          fx: [
+            { at: .01, sheet: 'e_fatthinactions', frames: [0, 1, 2, 3], fps: 16, z: -1, blend: 'source-over', baseFace: -1 },
+          ],
+          rush: { at: 0, vx: 200 },
+          hits: [{ at: .06, kb: 420, kbY: 80, hitstop: 6, shake: 7 }],
+        },
+      ],
+      fxScale: 1.5,
+      shadow: 1.15,
+    },
+    fatgunner: {
+      label: '烟斗客', hp: 140, speed: 132, scale: 2.2, hurtH: 200,
+      range: 170, dmg: 22, windup: .72, active: .22, recover: .65, cd: 1,
+      body: 130, kbRes: .7, mpGain: 9,
+      hit: { w: 170, h: 160, ox: 88, oy: 105 },
+      sheets: { idle: 'e_fatthinactions' },
+      baseFace: 1,
+      idleFps: 6, atkFps: 10,
+      // 这张表 0~3 是牌影/瘦斩帧；不显式指定 idleFrames 会默认播 0~3，
+      // 于是烟斗客走路和胖击收招后都会闪出瘦斩。idle/walk 都必须只用胖帧。
+      idleFrames: [4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17],
+      walkFrames: [4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17],
+      attacks: [
+        {
+          id: 'fatShot', label: '胖 击',
+          anim: { sheet: 'e_fatthinactions', frames: [4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17], fps: 10, baseFace: 1 },
+          dmg: 22, windup: .72, active: .22, recover: .65, cd: 1,
+          maxRange: 182, standRange: 154,
+          fx: [
+            // 第 7 帧自带一个黑色瘦小人，胖击云雾只取 8~9，避免像牌影切进来。
+            { at: .2, sheet: 'e_fatthinactions', frames: [8, 9], fps: 9, scale: 1.4, follow: false, offX: 90, offY: 0, z: 44, blend: 'source-over' },
+            { at: .3, sheet: 'e_fatthinactions', frames: [8, 9], fps: 7, scale: 1.15, follow: false, offX: 138, offY: 0, z: 43, blend: 'source-over' },
+          ],
+          hits: [{ at: .34, kb: 500, kbY: 110, hitstop: 8, shake: 9 }],
+        },
+      ],
+      fxScale: 1.6,
+      shadow: 1.2,
     },
   };
 
@@ -295,6 +782,8 @@
          段内可写 arc:false 关掉，或给后面段写 arc:true 强制叠。
          不叠的段通常改用 fx 事件里显式指定的刀光（如三连斩后两段用 shangsword）。 */
     const hitDefs = atk.hits || [{}];
+    // 所有 fx 必须和某一段判定同时结算：先算出本招所有判定时刻，fx 再对齐到最近的判定。
+    const hitTimes = hitDefs.map(function (def) { return pick(def.at, atk.active * .35); });
     hitDefs.forEach(function (def, i) {
       events.push({
         // t / arc 属于「时序与结构」，编译期就算死（狂暴不会改它们）
@@ -312,6 +801,7 @@
           于是狂暴加成自动生效、不必重新编译事件表 */
         hit: def.hit, dmg: def.dmg, kb: def.kb, kbY: def.kbY,
         hitstop: def.hitstop, shake: def.shake, stun: def.stun,
+        life: def.life,
         arc: pick(def.arc, i === 0),
       });
     });
@@ -329,10 +819,22 @@
       }
       // follow（默认 true）= 特效是否每帧按本体位置重算坐标（贴在身上跟着跑）
       //   false 则只在生成时算一次，钉在世界坐标不动
+      let t = def.at || 0;
+      // snap:false 用于长特效提前铺开、判定放在特效末尾的场景；默认仍然强制对齐判定。
+      if (hitTimes.length && def.snap !== false) {
+        let nearest = hitTimes[0];
+        for (let i = 1; i < hitTimes.length; i++) {
+          if (Math.abs(hitTimes[i] - t) < Math.abs(nearest - t)) nearest = hitTimes[i];
+        }
+        t = nearest;
+      }
       events.push({
-        kind: 'fx', t: def.at || 0, sheet: def.sheet, frames: frames,
+        kind: 'fx', t: t, sheet: def.sheet, frames: frames,
         fps: def.fps || 22, scale: def.scale, offX: def.offX || 0, offY: def.offY || 0,
-        alpha: def.alpha, blend: def.blend, z: def.z, follow: def.follow !== false,
+        alpha: def.alpha, blend: def.blend === undefined ? 'lighter' : def.blend, z: def.z, follow: def.follow !== false,
+        // 特效素材基线朝向：跨表特效常与本体朝向不同，必须能从配置单独指定。
+        // 不写则回落 _exec 里的「继承本体 clip.baseFace」。
+        baseFace: def.baseFace,
       });
     });
 
@@ -385,6 +887,8 @@
       this._setAtk(0);                     // 当前招式三元组用原子方法同步设置（初始指第 0 招，第 0 招动画固定 'atk'）
       this._atkCd = this.attacks.map(function () { return 0; });  // 各招独立冷却计时器，与 attacks 等长的数组
       this._lastAtk = -1;                  // 上一招的下标（初始 -1=无）；用于选招时降权，避免连续复读同一招
+      this.testAtk = -1;                   // 测试面板：-1=正常选招，>=0=指定招，-2=按顺序轮换
+      this._testSeq = 0;                   // 顺序轮换的游标
       this._scIdx = 0;                     // 事件表游标：attack 状态里按 aiT 单调扫 scripts[atkI] 的指针，每触发一个事件 +1
       this.rangeDefault = T.range * .86;   // 「接近距离」：没有任何招可出（或玩家距离全在招式范围外）时，追到这个距离内就停步侧移绕圈；单招敌人直接用它当站位距离
       this._buildClips();
@@ -411,17 +915,31 @@
 
     _buildClips() {
       const S = this.T.sheets;
-      this.clip('idle', S.idle, [0, 1, 2, 3], this.T.idleFps, { loop: true });
-      // 行走：frames 传 null，由 Clip.ensure 按图集实际格数自动展开
-      this.clip('walk', S.walk || S.idle, null, this.T.walkFps || this.T.idleFps * .8, { loop: true });
+      // 档案级基线朝向：一张素材混排多角色/多朝向时（胖瘦组合瘦子朝左、胖子朝右），
+      // 由档案统一指定，避免 windup 固定取前两帧的瘦子、出手突然切成胖子还反向。
+      const fb = this.T.baseFace;
+      this.clip('idle', S.idle, this.T.idleFrames || [0, 1, 2, 3], this.T.idleFps, { loop: true, forceBaseFace: fb });
+      // 行走：frames 传 null 时由 Clip.ensure 按图集实际格数展开；素材含空行时用 walkFrames 显式指定
+      const walkFrames = this.T.walkFrames || null;
+      this.clip('walk', S.walk || S.idle, walkFrames, this.T.walkFps || this.T.idleFps * .8, { loop: true, forceBaseFace: fb });
       this._buildAtkClips();
-      this.clip('windup', S.idle, [0, 1, 0, 1], 9, { loop: true });
+      this.clip('windup', S.idle, this.T.windupFrames || [0, 1, 0, 1], 9, { loop: true, forceBaseFace: fb });
       // 受击（*_attackone.png）与硬直
       const hurtSheet = S.hurt || S.miss || S.idle;
       this.clip('hurt', hurtSheet, [0, 1, 2, 3], 14, { loop: false });
       this.clip('stagger', hurtSheet, [0, 1, 2, 3], 12, { loop: false });
-      // 敌人素材（c_* 系列）均为朝右绘制：显式声明基线朝向
-      for (const k in this.clips) this.clips[k].baseFace = 1;
+      // 素材基线朝向：多数朝右，但下面这些立绘/行走图本身朝左。
+      // 不区分会镜像反 → 逻辑往左走、画面朝右，看着就是倒着走。
+      const FACE_LEFT = new Set([
+        'fatthin_idle', 'biaoshi14_idle', 'biaoshi14_atk', 'biaoshi14_miss',
+        // 长虹 idle/受击朝左；action 表内朝向混杂，改由各招 anim.baseFace 单独指定
+        'changhong_idle', 'changhong_hurt', 'changhong_miss',
+        'yancui_walk',
+      ]);
+      for (const k in this.clips) {
+        const c = this.clips[k];
+        c.baseFace = c.forceBaseFace !== undefined ? c.forceBaseFace : (FACE_LEFT.has(c.key) ? -1 : 1);
+      }
     }
 
     /**
@@ -440,8 +958,9 @@
       this.attacks.forEach((A, i) => {
         const anim = A.anim;
         const key = this._atkClipKey(i);
-        // ①【输入读取】取动作条表对象；anim.to 存在才算「动作条」，缺失则视为没有素材
-        const sheet = anim && anim.to !== undefined ? RB.Assets.sheet(anim.sheet) : null;
+        // ①【输入读取】取动作条表对象；anim.to 或 anim.frames 存在才算「动作条」
+        const sheet = anim && (anim.to !== undefined || (anim.frames && anim.frames.length))
+          ? RB.Assets.sheet(anim.sheet) : null;
 
         // ①a【输出】动作条缺失 → 回退到待机立绘（固定取前4帧）
         //   写 this.clips[key]（本体动画）、_atkFx[i]=null（无叠加特效）
@@ -453,9 +972,20 @@
 
         // ②【输出·本体动画】把 [from..to] 区间展开成帧数组，注册成 clip
         //   写 this.clips[key]，之后由 play(this._atkClip) 播放（hold:1 = 播完定格末帧）
-        const from = anim.from || 0, body = [];
-        for (let f = from; f <= anim.to; f++) body.push(f); // 取[from..to]范围
-        this.clip(key, anim.sheet, body, anim.fps * mul, { loop: false, hold: 1 });
+        // ②【输出·本体动画】anim.frames 可显式排帧序（先过渡再动作）；没写才按 from..to 展开。
+        const body = [];
+        if (anim.frames && anim.frames.length) {
+          for (let f of anim.frames) body.push(f);
+        } else {
+          const from = anim.from || 0;
+          for (let f = from; f <= anim.to; f++) {
+            if (anim.skipFrames && anim.skipFrames.indexOf(f) >= 0) continue; // 跳过空帧/倒立帧
+            body.push(f);
+          }
+        }
+        this.clip(key, anim.sheet, body, anim.fps * mul, {
+          loop: false, hold: 1, offsetY: anim.offsetY || 0, forceBaseFace: anim.baseFace, rot: anim.rot,
+        });
 
         // ③【输出·特效帧】同表后半段的纯刀光/特效，命中瞬间单独叠加。没配 fxFrom 就标 null 并收工。
         if (anim.fxFrom === undefined) { this._atkFx[i] = null; return; }
@@ -636,6 +1166,9 @@
      */
     _pickAttack(adx) {
       const n = this.attacks.length;
+      // 测试面板指定的招式：只作用于该测试敌人，跳过距离/冷却
+      if (this.testAtk >= 0 && this.testAtk < n) return this.testAtk;
+      if (this.testAtk === -2 && n > 0) return this._testSeq % n;   // 顺序轮换（游标在起手时递增）
       // 1) 先按距离与冷却筛出「现在就能打」的招
       let pool = [];
       for (let i = 0; i < n; i++) {
@@ -668,6 +1201,7 @@
       const A = this.attacks[idx];
       this._setAtk(idx);                // 原子地同步 atkI / atk / _atkClip
       this._lastAtk = idx;              // 记录「实际出手」的招式，供下次选招降权
+      if (this.testAtk === -2) this._testSeq++;   // 顺序轮换：放完这一招，下次轮到下一招
       this._scIdx = 0;
       this.ai = 'windup'; this.aiT = 0;
       const W = A.windup;
@@ -696,6 +1230,12 @@
             scale: ev.scale === undefined ? this.scale : ev.scale,   // 缺省与本体同缩放 → 与动作条对齐
             alpha: ev.alpha, blend: ev.blend,
             z: ev.z === undefined ? 54 : ev.z,
+            // 默认继承本体的素材基线朝向：同表特效与角色帧共用坐标系，朝向必须与本体一致。
+            // 过去 Fx.on 与 SpriteFx 各乘一次 baseFace 互相抵消，导致朝左素材的特效方向一直是反的；现已只乘一次。
+            // 跨表特效若素材朝向不同，可用 baseFace 显式覆盖。
+            baseFace: ev.baseFace === undefined
+              ? ((this.anim && this.anim.clip && this.anim.clip.baseFace) || 1)
+              : ev.baseFace,
           };
           if (ev.follow) {            // 特效是否跟随本体
             // 跟随本体：贴在角色身上的刀光，本体移动/转身时光也跟着走
@@ -734,16 +1274,22 @@
         hitstop: pick(ev && ev.hitstop, A.hitstop, 4),
         shake: pick(ev && ev.shake, A.shake, this.boss ? 10 : 5),
         stun: pick(ev && ev.stun, A.stun, .42),
-        life: .14, pierce: true, type: 'enemy',
+        life: pick(ev && ev.life, .14), pierce: true, type: 'enemy',
       });
       // 挥击特效：把动作条剩下的纯特效帧在命中瞬间叠加播放。
       // 特效帧与角色帧同处一张表、共用同一格坐标系，故必须按本体的位置与缩放绘制才能对齐。
-      const arc = !ev || ev.arc; // 没有ev默认开启
+      // 缺省叠加动作条特效帧：只有显式 arc:false 才关闭。
+      // （_exec 总是把 hit 事件传进来，故不能用 !ev 判断缺省）
+      const arc = !ev || ev.arc !== false;
       const fx = this._atkFx[this.atkI];
       if (arc && fx) {
-        Fx.add(new RB.SpriteFx(fx.sheet, this.x, this.y, {
-          frames: fx.frames, scale: this.scale, flip: facing, z: 54, fps: 24,
-        }));
+        // 特效帧与本体动作条同表同坐标系，必须每帧跟着本体走；
+        // 之前用 Fx.add 只在出手瞬间取一次坐标，敌人一移动特效就钉在原地变成孤立方块。
+        Fx.on(fx.sheet, this, {
+          frames: fx.frames, scale: this.scale, z: 54, fps: 24, blend: 'lighter',
+          // 同表特效与角色帧共用坐标系，朝向必须与本体 clip 一致
+          baseFace: (this.anim.clip && this.anim.clip.baseFace) || 1,
+        });
       }
       Fx.dust(this.x + facing * 40, C.GROUND_Y, 4, -facing);
       Snd.play('slash', { vol: .45 });
