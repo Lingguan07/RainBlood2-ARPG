@@ -29,10 +29,12 @@
       ],
       ground: { c1: '#101014', c2: '#050508', line: 'rgba(150,20,26,.5)' },
       waves: [
+        // 招式测试波次：只放一个敌人；配合右上角面板切换敌人/招式
+        { gateAt: 620, trigger: 60, list: [['moon', 1000]], _test: true },
         { gateAt: 620, trigger: 180, list: [['shanzei', 1180], ['shanzei', 1520]] },
-        { gateAt: 1560, trigger: 1220, list: [['shanzei', 1980], ['yingmei', 2320], ['shanzei2', 2520]] },
+        { gateAt: 1560, trigger: 1220, list: [['shanzei', 1980], ['yingmei', 2320], ['shanzei2', 2520], ['paiying', 2680]] },
         // 铁鬼放在最前：它速度只有 118（全场最慢），出生点离闸门近一点才来得及压上来当肉盾
-        { gateAt: 2680, trigger: 2380, list: [['tiegui', 2940], ['blader', 3060], ['shanzei2', 3280], ['yingmei', 3400]] },
+        { gateAt: 2680, trigger: 2380, list: [['tiegui', 2940], ['blader', 3060], ['shanzei2', 3280], ['yingmei', 3400], ['biaoshi14', 3520]] },
       ],
     },
     {
@@ -46,9 +48,9 @@
       ],
       ground: { c1: '#120e18', c2: '#06040a', line: 'rgba(180,30,36,.55)' },
       waves: [
-        { gateAt: 700, trigger: 200, list: [['muxiaokui', 1240], ['muxiaokui', 1560], ['yingmei', 1780]] },
-        { gateAt: 1800, trigger: 1420, list: [['triyingmei', 2240], ['muxiaokui', 2440], ['shanzei2', 2640], ['triyingmei', 2820]] },
-        { gateAt: 3000, trigger: 2760, list: [['slashguichai', 3420], ['muxiaokui', 3640], ['muxiaokui', 3760]] },
+        { gateAt: 700, trigger: 200, list: [['muxiaokui', 1240], ['muxiaokui', 1560], ['yingmei', 1780], ['guichai', 1940]] },
+        { gateAt: 1800, trigger: 1420, list: [['guichai', 2240], ['muxiaokui', 2440], ['shanzei2', 2640], ['lightguichai', 2980]] },
+        { gateAt: 3000, trigger: 2760, list: [['slashguichai', 3420], ['muxiaokui', 3640], ['yancui', 3980]] },
       ],
     },
     {
@@ -62,9 +64,9 @@
       ],
       ground: { c1: '#0e1016', c2: '#04050a', line: 'rgba(160,26,32,.5)' },
       waves: [
-        { gateAt: 640, trigger: 180, list: [['xingmang', 1180], ['baijianke', 1420]] },
-        { gateAt: 1620, trigger: 1300, list: [['xingmang', 2020], ['baijianke', 2220], ['yingmei', 2400]] },
-        { gateAt: 2760, trigger: 2520, list: [['zuoshang', 3180], ['xingmang', 3380], ['baijianke', 3520]] },
+        { gateAt: 640, trigger: 180, list: [['xingmang', 1180], ['baijianke', 1420], ['yuyao', 1580]] },
+        { gateAt: 1620, trigger: 1300, list: [['xingmang', 2020], ['baijianke', 2220], ['changhong', 2320], ['moon', 2420], ['yingmei', 2500]] },
+        { gateAt: 2760, trigger: 2520, list: [['zuoshang', 3180], ['xingmang', 3380], ['changhong', 3460], ['sun', 3520], ['baijianke', 3680]] },
       ],
     },
     {
@@ -195,6 +197,7 @@
           hpMul: hpMul,
         });
         e.slotT = this.spawned.length * .55;
+        if (w._test) e.testAtk = -2;   // 测试波次默认按顺序放招
         world.enemies.push(e);
         this.spawned.push(e);
       });
@@ -213,6 +216,9 @@
     /** 敌人清空检测（由 world 每帧调用） */
     checkWaveClear(world) {
       if (!this.battleOn) return;
+      // 测试波次不推进：敌人打死后仍停在本波，方便面板继续切换观察
+      const cur = this.data.waves[this.waveIdx];
+      if (cur && cur._test) return;
       const alive = this.spawned.filter(e => !e.remove && !e.dead);
       if (alive.length === 0) {
         this.battleOn = false;
@@ -223,6 +229,28 @@
         });
         Snd.play('uiok', { vol: .8 });
       }
+    }
+
+    /** 招式测试：把测试波次的敌人换成 type 并立刻重刷（由切换面板调用） */
+    swapTestEnemy(type, world) {
+      const w = this.data.waves[this.waveIdx];
+      if (!w || !w._test || !validType(type)) return null;
+      // 移除旧测试敌人（原地 splice，保持 world.enemies / this.enemies 同一引用）
+      this.spawned.forEach(e => { e.remove = true; e.dead = true; });
+      for (let i = world.enemies.length - 1; i >= 0; i--) {
+        if (world.enemies[i].remove) world.enemies.splice(i, 1);
+      }
+      this.spawned = [];
+      // fx 跟随旧敌人，敌人移除后特效还活着，会把旧招的黄环/光球叠到新敌人身上 → 切换时清掉
+      if (RB.Fx && RB.Fx.clear) RB.Fx.clear();
+      // 在原位置生成新敌人
+      const x = U.clamp(1000, this.bounds[0] + 60, this.length - 60);
+      const e = new RB.Enemy(type, x, { hpMul: 1 + this.chapterIdx * .16 });
+      e.slotT = 0;
+      world.enemies.push(e);
+      this.spawned.push(e);
+      this.battleOn = true;
+      return e;
     }
 
     /* ================= 绘制 ================= */

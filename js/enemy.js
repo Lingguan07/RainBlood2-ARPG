@@ -464,18 +464,18 @@
     },
     guichai: {
       label: '鬼差', hp: 88, speed: 168, scale: 2.0, hurtH: 178,
-      range: 126, dmg: 17, windup: .52, active: .13, recover: .42, cd: .55,
+      range: 126, dmg: 17, windup: .4, active: .13, recover: .42, cd: .55,
       body: 102, kbRes: .88, mpGain: 6,
       hit: { w: 136, h: 142, ox: 70, oy: 92 },
-      sheets: { idle: 'guichai_idle', hurt: 'guichai_atk', miss: 'guichai_miss' },
-      idleFps: 6, atkFps: 14,
+      sheets: { idle: 'guichai_idle', walk: 'guichai_walk', hurt: 'guichai_atk', miss: 'guichai_miss' },
+      idleFps: 6, walkFps: 8, atkFps: 14,
       attacks: [
         { // 0~2 只是举武器静止帧，3~7 才是举斧→挥砍→收势的完整攻击；8~9 是刀光空帧不含角色
           id: 'axe', weight: 4,
           anim: { sheet: 'e_guichaiaction', from: 3, to: 7, fps: 12 },
-          dmg: 17, windup: .52, active: .13, recover: .42, cd: .55,
+          dmg: 17, windup: .4, active: .13, recover: .42, cd: .55,
           maxRange: 138, standRange: 118,
-          hits: [{ at: .05, kb: 360 }],
+          hits: [{ at: 0, kb: 360 }],
         },
       ],
       fxScale: 1.4,
@@ -486,8 +486,8 @@
       range: 120, dmg: 14, windup: .4, active: .11, recover: .34, cd: .45,
       body: 96, kbRes: .92, mpGain: 6,
       hit: { w: 124, h: 132, ox: 62, oy: 88 },
-      sheets: { idle: 'lightguichai_idle', hurt: 'lightguichai_atk', miss: 'lightguichai_miss' },
-      idleFps: 6, atkFps: 15,
+      sheets: { idle: 'lightguichai_idle', walk: 'lightguichai_walk', hurt: 'lightguichai_atk', miss: 'lightguichai_miss' },
+      idleFps: 6, walkFps: 8, atkFps: 15,
       attacks: [
         { // 0~3 角色快斩，4~5 刀光
           id: 'dashSlash', weight: 4,
@@ -532,11 +532,21 @@
     },
     moon: {
       label: '月', hp: 116, speed: 174, scale: 2.0, hurtH: 182,
-      range: 136, dmg: 20, windup: .56, active: .14, recover: .46, cd: .62,
+      range: 136, dmg: 20, windup: .2, active: .2, recover: .46, cd: .62,
       body: 106, kbRes: .82, mpGain: 8,
       hit: { w: 140, h: 146, ox: 72, oy: 96 },
-      sheets: { idle: 'moon_idle', hurt: 'moon_atk', miss: 'moon_miss' },
-      idleFps: 6, atkFps: 13,
+      sheets: { idle: 'moon_idle', walk: 'moon_walk', hurt: 'moon_atk', miss: 'moon_miss' },
+      idleFps: 6, walkFps: 8, atkFps: 13,
+      attacks: [
+        { // moonattack2 10~14：用 5 帧把贴地渐进突刺画出来，不加圆阵/刀光纯特效
+          id: 'moonSlash', weight: 4,
+          anim: { sheet: 'e_moonattack2', frames: [10,11,12,13,14], fps: 8 },
+          dmg: 20, windup: .2, active: .2, recover: .46, cd: .62,
+          maxRange: 146, standRange: 124,
+          rush: { at: 0, vx: 230 },
+          hits: [{ at: 0, arc: false }],
+        },
+      ],
       fxScale: 1.5,
       shadow: 1.05,
     },
@@ -545,8 +555,8 @@
       range: 140, dmg: 22, windup: .6, active: .16, recover: .5, cd: .68,
       body: 112, kbRes: .8, mpGain: 8,
       hit: { w: 150, h: 156, ox: 78, oy: 100 },
-      sheets: { idle: 'sun_idle', hurt: 'sun_atk', miss: 'sun_miss' },
-      idleFps: 6, atkFps: 12,
+      sheets: { idle: 'sun_idle', walk: 'sun_walk', hurt: 'sun_atk', miss: 'sun_miss' },
+      idleFps: 6, walkFps: 8, atkFps: 12,
       attacks: [
         { // 日普攻：本体 0~7；特效只用用户指定的金色圆形凤凰纹 8~14，去掉 15 之后的火焰升头。
           id: 'sunStrike', weight: 3,
@@ -581,8 +591,8 @@
       range: 132, dmg: 18, windup: .52, active: .13, recover: .44, cd: .6,
       body: 102, kbRes: .86, mpGain: 7,
       hit: { w: 138, h: 144, ox: 70, oy: 94 },
-      sheets: { idle: 'yuyao_idle', hurt: 'yuyao_atk', miss: 'yuyao_miss' },
-      idleFps: 6, atkFps: 12,
+      sheets: { idle: 'yuyao_idle', walk: 'yuyao_walk', hurt: 'yuyao_atk', miss: 'yuyao_miss' },
+      idleFps: 6, walkFps: 8, atkFps: 12,
       attacks: [
         { // 普攻：抬腿起手帧铺满前摇（12 帧，22fps÷.85≈26fps → .44s），判定瞬间起第一脚；去掉中间收腿过渡，两脚 6~8/12~16 都在判定 life 内播完 —— 第二脚有伤害覆盖，但仍是单段扣血，不多段。
           id: 'yaoSlash', weight: 4,
@@ -653,23 +663,22 @@
       fxScale: 1.4,
       shadow: 1.0,
     },
-    fatthin: {
+    paiying: {
       label: '牌影', hp: 88, speed: 166, scale: 2.0, hurtH: 180,
       range: 140, dmg: 18, windup: .5, active: .14, recover: .46, cd: .7,
       body: 100, kbRes: .85, mpGain: 7,
       hit: { w: 150, h: 156, ox: 78, oy: 100 },
-      sheets: { idle: 'fatthin_idle' },
+      sheets: { idle: 'paiying_idle', walk: 'paiying_walk' },
       baseFace: -1,
-      idleFps: 7, atkFps: 11,
-      walkFrames: [0, 1, 2, 3],
+      idleFps: 7, walkFps: 8, atkFps: 11,
       attacks: [
         {
           id: 'thinSlash', label: '瘦 斩',
-          anim: { sheet: 'fatthin_idle', from: 0, to: 3, fps: 8, baseFace: -1 },
+          anim: { sheet: 'paiying_idle', from: 0, to: 3, fps: 8, baseFace: -1 },
           dmg: 18, windup: .5, active: .14, recover: .46, cd: .7,
           maxRange: 148, standRange: 126,
           fx: [
-            { at: .01, sheet: 'e_fatthinactions', frames: [0, 1, 2, 3], fps: 16, z: -1, blend: 'source-over', baseFace: -1 },
+            { at: .01, sheet: 'e_paiyingactions', frames: [0, 1, 2, 3], fps: 16, z: -1, blend: 'source-over', baseFace: -1 },
           ],
           rush: { at: 0, vx: 200 },
           hits: [{ at: .06, kb: 420, kbY: 80, hitstop: 6, shake: 7 }],
@@ -677,35 +686,6 @@
       ],
       fxScale: 1.5,
       shadow: 1.15,
-    },
-    fatgunner: {
-      label: '烟斗客', hp: 140, speed: 132, scale: 2.2, hurtH: 200,
-      range: 170, dmg: 22, windup: .72, active: .22, recover: .65, cd: 1,
-      body: 130, kbRes: .7, mpGain: 9,
-      hit: { w: 170, h: 160, ox: 88, oy: 105 },
-      sheets: { idle: 'e_fatthinactions' },
-      baseFace: 1,
-      idleFps: 6, atkFps: 10,
-      // 这张表 0~3 是牌影/瘦斩帧；不显式指定 idleFrames 会默认播 0~3，
-      // 于是烟斗客走路和胖击收招后都会闪出瘦斩。idle/walk 都必须只用胖帧。
-      idleFrames: [4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17],
-      walkFrames: [4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17],
-      attacks: [
-        {
-          id: 'fatShot', label: '胖 击',
-          anim: { sheet: 'e_fatthinactions', frames: [4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17], fps: 10, baseFace: 1 },
-          dmg: 22, windup: .72, active: .22, recover: .65, cd: 1,
-          maxRange: 182, standRange: 154,
-          fx: [
-            // 第 7 帧自带一个黑色瘦小人，胖击云雾只取 8~9，避免像牌影切进来。
-            { at: .2, sheet: 'e_fatthinactions', frames: [8, 9], fps: 9, scale: 1.4, follow: false, offX: 90, offY: 0, z: 44, blend: 'source-over' },
-            { at: .3, sheet: 'e_fatthinactions', frames: [8, 9], fps: 7, scale: 1.15, follow: false, offX: 138, offY: 0, z: 43, blend: 'source-over' },
-          ],
-          hits: [{ at: .34, kb: 500, kbY: 110, hitstop: 8, shake: 9 }],
-        },
-      ],
-      fxScale: 1.6,
-      shadow: 1.2,
     },
   };
 
@@ -931,7 +911,7 @@
       // 素材基线朝向：多数朝右，但下面这些立绘/行走图本身朝左。
       // 不区分会镜像反 → 逻辑往左走、画面朝右，看着就是倒着走。
       const FACE_LEFT = new Set([
-        'fatthin_idle', 'biaoshi14_idle', 'biaoshi14_atk', 'biaoshi14_miss',
+        'paiying_idle', 'paiying_walk', 'biaoshi14_idle', 'biaoshi14_atk', 'biaoshi14_miss',
         // 长虹 idle/受击朝左；action 表内朝向混杂，改由各招 anim.baseFace 单独指定
         'changhong_idle', 'changhong_hurt', 'changhong_miss',
         'yancui_walk',
@@ -984,7 +964,7 @@
           }
         }
         this.clip(key, anim.sheet, body, anim.fps * mul, {
-          loop: false, hold: 1, offsetY: anim.offsetY || 0, forceBaseFace: anim.baseFace, rot: anim.rot,
+          loop: false, hold: 1, offsetY: anim.offsetY || 0, forceBaseFace: anim.baseFace,
         });
 
         // ③【输出·特效帧】同表后半段的纯刀光/特效，命中瞬间单独叠加。没配 fxFrom 就标 null 并收工。

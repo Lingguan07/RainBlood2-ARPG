@@ -63,6 +63,59 @@
       $('btnQuit').onclick = () => { Snd.play('ui'); this.toTitle(); };
       $('btnAgain').onclick = () => { Snd.play('uiok'); this.startRun(); };
       $('btnTitle').onclick = () => { Snd.play('ui'); this.toTitle(); };
+      this._initTestPanel();
+    },
+
+    /** 招式测试面板：填充敌人/招式下拉，绑定切换；面板在测试波次时显示 */
+    _initTestPanel() {
+      const $ = id => document.getElementById(id);
+      const panel = $('testPanel'), es = $('testEnemySel'), as = $('testAtkSel'), btn = $('testSwitchBtn'), heal = $('testHealBtn');
+      if (!panel || !es || !as || !btn) return;
+      this._testPanel = panel;
+      // 敌人下拉：只列正式关卡里真正出场的敌人，测试波次不算
+      const used = new Set();
+      (RB.CHAPTERS || []).forEach(ch => (ch.waves || []).forEach(w => {
+        if (w._test) return;
+        (w.list || []).forEach(entry => used.add(entry[0]));
+      }));
+      es.innerHTML = Array.from(used).filter(k => RB.ENEMY_TYPES[k]).map(k =>
+        `<option value="${k}">${RB.ENEMY_TYPES[k].label || k} · ${k}</option>`).join('');
+      es.value = 'moon';
+      const fillAtk = () => {
+        const T = RB.ENEMY_TYPES[es.value];
+        const list = (T && T.attacks && T.attacks.length) ? T.attacks : null;
+        let html = '<option value="-2">按顺序轮换</option><option value="-1">随机轮换</option>';
+        if (list) list.forEach((a, i) => {
+          html += `<option value="${i}">${i} · ${a.label || a.id || '招式' + i}</option>`;
+        });
+        else html += '<option value="0">0 · 普攻</option>';
+        as.innerHTML = html;
+        as.value = '-2';   // 默认按顺序放招
+      };
+      fillAtk();
+      es.onchange = fillAtk;
+      btn.onclick = () => {
+        if (!this.level || !this.world) return;
+        const e = this.level.swapTestEnemy(es.value, this.world);
+        if (!e) return;
+        const atk = parseInt(as.value, 10);
+        e.testAtk = isNaN(atk) ? -1 : atk;
+        Snd.play('uiok');
+        UI.tip('已切换：' + (e.label || es.value), 1.6);
+      };
+      if (heal) heal.onclick = () => {
+        if (!this.player) return;
+        this.player.fullHeal();
+        Snd.play('uiok');
+        UI.tip('主角已回满血', 1.2);
+      };
+    },
+
+    /** 是否处于第一章测试波次（用于显示面板） */
+    _inTestWave() {
+      if (!this.level || this.level.chapterIdx !== 0) return false;
+      const w = this.level.data.waves[this.level.waveIdx];
+      return !!(w && w._test);
     },
 
     /* ================= 资源加载 ================= */
@@ -299,6 +352,7 @@
         const e = this.enemies[i];
         e.update(worldDt, w);
         e.updateHits(worldDt, [this.player], (atk, target) => {
+          // 测试波次照常扣血（血量保底 1 点），走正常受击/飘字流程。
           target.receiveHit(atk);
         });
         if (e.remove) this.enemies.splice(i, 1);
@@ -327,6 +381,8 @@
       Fx.update(dt);
       Post.update(dt);
       UI.update(dt, { player: this.player, enemies: this.enemies, level: this.level });
+      // 招式测试面板：仅在测试波次显示
+      if (this._testPanel) this._testPanel.classList.toggle('hidden', !this._inTestWave());
 
       // 音效强度
       Snd.setIntensity(U.clamp(this.enemies.filter(e => !e.dead).length / 5, 0, 1));

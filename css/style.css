@@ -192,3 +192,27 @@ kbd {
   80%  { opacity:1; }
   100% { opacity:0; }
 }
+
+/* ---------- 招式测试面板 ---------- */
+#testPanel {
+  position:fixed; top:14px; right:14px; z-index:60;
+  background:rgba(10,10,14,.92); border:1px solid rgba(180,30,36,.55);
+  border-radius:4px; padding:12px 14px; min-width:210px;
+  font-family:"Noto Serif SC","SimSun",serif; color:#e8e4da;
+  box-shadow:0 4px 20px rgba(0,0,0,.6);
+}
+#testPanel .tp-title { font-size:15px; color:#ffcf6e; margin-bottom:8px; letter-spacing:.12em; }
+#testPanel label { display:block; font-size:13px; margin:6px 0; }
+#testPanel select {
+  width:100%; margin-top:3px; padding:3px 5px; font-size:13px;
+  background:#15151c; color:#e8e4da; border:1px solid #444; border-radius:3px;
+  font-family:inherit;
+}
+#testPanel button {
+  width:100%; margin-top:8px; padding:6px; font-size:14px; cursor:pointer;
+  background:#8b1018; color:#fff; border:1px solid #c31a22; border-radius:3px;
+  font-family:inherit; letter-spacing:.2em;
+}
+#testPanel button:hover { background:#a8141d; }
+#testPanel .tp-tip { margin-top:8px; font-size:11px; color:#9a948c; }
+.hidden { display:none !important; }

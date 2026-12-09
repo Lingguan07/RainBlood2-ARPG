@@ -428,6 +428,13 @@
    "w": 768,
    "h": 192
   },
+  "yancui_walk": {
+   "src": "assets/chara/yancui.png",
+   "cols": 8,
+   "rows": 4,
+   "w": 1536,
+   "h": 768
+  },
   "zangwudi_idle": {
    "src": "assets/chara/zangwudibattler.png",
    "cols": 4,
@@ -475,6 +482,216 @@
    "cols": 4,
    "rows": 1,
    "w": 768,
+   "h": 192
+  },
+  "changhong_idle": {
+   "src": "assets/chara/changhongbattler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "changhong_walk": {
+   "src": "assets/chara/changhong.png",
+   "cols": 8,
+   "rows": 4,
+   "w": 1536,
+   "h": 768
+  },
+  "changhong_hurt": {
+   "src": "assets/chara/changhongbattler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "changhong_miss": {
+   "src": "assets/chara/changhongbattler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "biaoshi14_walk": {
+   "src": "assets/chara/biaoshi14.png",
+   "cols": 8,
+   "rows": 4,
+   "w": 1536,
+   "h": 768
+  },
+  "biaoshi14_idle": {
+   "src": "assets/chara/biaoshi14battler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "biaoshi14_atk": {
+   "src": "assets/chara/biaoshi14battler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "biaoshi14_miss": {
+   "src": "assets/chara/biaoshi14battler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "guichai_idle": {
+   "src": "assets/chara/guichaibattler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "guichai_atk": {
+   "src": "assets/chara/guichaibattler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "guichai_miss": {
+   "src": "assets/chara/guichaibattler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "guichai_walk": {
+   "src": "assets/chara/guichai_walk.png",
+   "cols": 8,
+   "rows": 1,
+   "w": 1536,
+   "h": 192
+  },
+  "lightguichai_idle": {
+   "src": "assets/chara/lightguichaibattler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "lightguichai_atk": {
+   "src": "assets/chara/lightguichaibattler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "lightguichai_miss": {
+   "src": "assets/chara/lightguichaibattler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "lightguichai_walk": {
+   "src": "assets/chara/lightguichai_walk.png",
+   "cols": 8,
+   "rows": 1,
+   "w": 1536,
+   "h": 192
+  },
+  "moon_idle": {
+   "src": "assets/chara/moonbattler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "moon_atk": {
+   "src": "assets/chara/moonbattler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "moon_miss": {
+   "src": "assets/chara/moonbattler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "moon_walk": {
+   "src": "assets/chara/moon_walk.png",
+   "cols": 8,
+   "rows": 1,
+   "w": 1536,
+   "h": 192
+  },
+  "sun_idle": {
+   "src": "assets/chara/sunbattler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "sun_atk": {
+   "src": "assets/chara/sunbattler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "sun_miss": {
+   "src": "assets/chara/sunbattler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "sun_walk": {
+   "src": "assets/chara/sun_walk.png",
+   "cols": 8,
+   "rows": 1,
+   "w": 1536,
+   "h": 192
+  },
+  "yuyao_idle": {
+   "src": "assets/chara/yuyaobattler.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "yuyao_atk": {
+   "src": "assets/chara/yuyaobattler_attackone.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "yuyao_miss": {
+   "src": "assets/chara/yuyaobattler_miss.png",
+   "cols": 4,
+   "rows": 1,
+   "w": 768,
+   "h": 192
+  },
+  "yuyao_walk": {
+   "src": "assets/chara/yuyao_walk.png",
+   "cols": 8,
+   "rows": 1,
+   "w": 1536,
+   "h": 192
+  },
+  "paiying_idle": {
+   "src": "assets/chara/fat&thin.png",
+   "cols": 8,
+   "rows": 4,
+   "w": 1536,
+   "h": 768
+  },
+  "paiying_walk": {
+   "src": "assets/chara/paiying_walk.png",
+   "cols": 8,
+   "rows": 1,
+   "w": 1536,
    "h": 192
   }
  },
@@ -556,13 +773,6 @@
    "w": 960,
    "h": 576
   },
-  "e_headguichaiaction": {
-   "src": "assets/fx/headguichaiaction.png",
-   "cols": 5,
-   "rows": 2,
-   "w": 960,
-   "h": 384
-  },
   "e_lightguichaiaction": {
    "src": "assets/fx/lightguichaiaction.png",
    "cols": 5,
@@ -604,13 +814,6 @@
    "rows": 10,
    "w": 960,
    "h": 1920
-  },
-  "e_shanzeishowup": {
-   "src": "assets/fx/shanzeishowup.png",
-   "cols": 5,
-   "rows": 2,
-   "w": 960,
-   "h": 384
   },
   "e_yingmeiaction": {
    "src": "assets/fx/yingmeiaction.png",
@@ -682,13 +885,6 @@
    "w": 960,
    "h": 4608
   },
-  "e_hammerer": {
-   "src": "assets/fx/hammerer.png",
-   "cols": 5,
-   "rows": 9,
-   "w": 960,
-   "h": 1728
-  },
   "e_soul-beingpined": {
    "src": "assets/fx/soul-beingpined.png",
    "cols": 5,
@@ -702,20 +898,6 @@
    "rows": 3,
    "w": 960,
    "h": 576
-  },
-  "e_soul-hideslash": {
-   "src": "assets/fx/soul-hideslash.png",
-   "cols": 5,
-   "rows": 7,
-   "w": 960,
-   "h": 1344
-  },
-  "e_soul-powerslash": {
-   "src": "assets/fx/soul-powerslash.png",
-   "cols": 5,
-   "rows": 11,
-   "w": 960,
-   "h": 2112
   },
   "001-Action01": {
    "src": "assets/fx/001-Action01.png",
@@ -941,13 +1123,6 @@
    "w": 960,
    "h": 1536
   },
-  "moonattack2": {
-   "src": "assets/fx/moonattack2.png",
-   "cols": 5,
-   "rows": 8,
-   "w": 960,
-   "h": 1536
-  },
   "moonactionmap": {
    "src": "assets/fx/moonactionmap.png",
    "cols": 5,
@@ -1151,13 +1326,6 @@
    "w": 960,
    "h": 3264
   },
-  "yuyaoattack": {
-   "src": "assets/fx/yuyaoattack.png",
-   "cols": 5,
-   "rows": 9,
-   "w": 960,
-   "h": 1824
-  },
   "yuyaotieguishowup": {
    "src": "assets/fx/yuyaotieguishowup.png",
    "cols": 5,
@@ -1165,19 +1333,68 @@
    "w": 960,
    "h": 384
   },
-  "fatthinactions": {
-   "src": "assets/fx/fatthinactions.png",
-   "cols": 5,
-   "rows": 4,
-   "w": 960,
-   "h": 768
-  },
   "evilboyaction": {
    "src": "assets/fx/evilboyaction.png",
    "cols": 5,
    "rows": 2,
    "w": 960,
    "h": 384
+  },
+  "e_biaoshi14action": {
+   "src": "assets/fx/biaoshi14action.png",
+   "cols": 5,
+   "rows": 17,
+   "w": 960,
+   "h": 3264
+  },
+  "e_sunaction1": {
+   "src": "assets/fx/sunaction1.png",
+   "cols": 5,
+   "rows": 12,
+   "w": 960,
+   "h": 2304
+  },
+  "e_sunaction2": {
+   "src": "assets/fx/sunaction2.png",
+   "cols": 5,
+   "rows": 14,
+   "w": 960,
+   "h": 2688
+  },
+  "e_sundrawsword": {
+   "src": "assets/fx/sundrawsword.png",
+   "cols": 5,
+   "rows": 3,
+   "w": 960,
+   "h": 576
+  },
+  "e_yuyaoattack": {
+   "src": "assets/fx/yuyaoattack.png",
+   "cols": 5,
+   "rows": 10,
+   "w": 960,
+   "h": 1920
+  },
+  "e_yancuiattack": {
+   "src": "assets/fx/yancuiattack.png",
+   "cols": 5,
+   "rows": 7,
+   "w": 960,
+   "h": 1344
+  },
+  "e_moonattack2": {
+   "src": "assets/fx/moonattack2.png",
+   "cols": 5,
+   "rows": 8,
+   "w": 960,
+   "h": 1536
+  },
+  "e_paiyingactions": {
+   "src": "assets/fx/fatthinactions.png",
+   "cols": 5,
+   "rows": 4,
+   "w": 960,
+   "h": 768
   }
  },
  "bg": {

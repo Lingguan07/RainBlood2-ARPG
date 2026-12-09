@@ -198,8 +198,9 @@
     drawSprite(ctx, s, fi, extraAlpha) {
       const S = this.scale;
       const w = 192 * S, h = 192 * S;
+      const dyOffset = (this.anim.clip && this.anim.clip.offsetY || 0) * S;
       const dx = this.x - w / 2;
-      const dy = this.y - h;
+      const dy = this.y - h + dyOffset;
       ctx.save();
       if (extraAlpha !== undefined) ctx.globalAlpha *= extraAlpha;
       // 受击白闪
@@ -212,7 +213,7 @@
       }
       // 唯一镜像判定：flip = 逻辑朝向 × 素材基线朝向，<0 即水平镜像
       if (this.spriteFlip < 0) {
-        ctx.translate(this.x, this.y);
+        ctx.translate(this.x, this.y + dyOffset);
         ctx.scale(-1, 1);
         const col = fi % s.cols, r = Math.floor(fi / s.cols);
         const sh = 192 * S * this.squash;

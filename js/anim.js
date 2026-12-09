@@ -35,6 +35,8 @@
       this.pingpong = !!opts.pingpong;
       this.hold = opts.hold || 0;
       this.baseFace = opts.baseFace === -1 ? -1 : 1;
+      this.forceBaseFace = opts.forceBaseFace; // 招式级朝向覆盖：undefined=按 FACE_LEFT 表自动判定
+      this.offsetY = opts.offsetY || 0;   // 素材底部留白时的垂直校正（单位：源像素，向下为正）
       this.sheet = null;         // 延迟解析
     }
     /** 解析图集；frames 为 null 时自动展开为整表全部帧 */
@@ -122,7 +124,10 @@
     F = F || 192;
     const col = frameIdx % cols, r = Math.floor(frameIdx / cols);
     if (r >= rows) return;
-    const sx = col * F, sy = r * F;
+    // 源格按素材实际宽高取：少数表不是整 192（如 shanggongji 宽 195.6），
+    // 用固定 F 裁切会逐帧错位，把相邻帧边缘带进来形成方块。目标仍按 F 缩放，保持原有尺寸。
+    const sw = img.width / cols, sh = img.height / rows;
+    const sx = col * sw, sy = r * sh;
     const w = F * scale, h = F * scale;
     ctx.save();
     if (opt && opt.alpha !== undefined) ctx.globalAlpha *= opt.alpha;
@@ -131,9 +136,9 @@
     if (flip < 0) {
       ctx.translate(x, y);
       ctx.scale(-1, 1);
-      ctx.drawImage(img, sx, sy, F, F, -w / 2, -h, w, h);
+      ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h, w, h);
     } else {
-      ctx.drawImage(img, sx, sy, F, F, x - w / 2, y - h, w, h);
+      ctx.drawImage(img, sx, sy, sw, sh, x - w / 2, y - h, w, h);
     }
     if (opt && opt.tint) ctx.filter = 'none';
     ctx.restore();

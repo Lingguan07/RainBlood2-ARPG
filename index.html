@@ -83,17 +83,27 @@
   <div id="sceneBanner" class="banner hidden"><span id="bannerText"></span><i id="bannerSub"></i></div>
 </div>
 
-<script src="js/core.js"></script>
-<script src="js/assets.js"></script>
-<script src="js/anim.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/post.js"></script>
-<script src="js/entity.js"></script>
-<script src="js/player.js"></script>
-<script src="js/enemy.js"></script>
-<script src="js/level.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/game.js"></script>
+<!-- 招式测试面板（仅在第一章测试波次显示） -->
+<div id="testPanel" class="hidden">
+  <div class="tp-title">招式测试场</div>
+  <label>敌人 <select id="testEnemySel"></select></label>
+  <label>招式 <select id="testAtkSel"></select></label>
+  <button id="testSwitchBtn">切 换</button>
+  <button id="testHealBtn">一键满血</button>
+  <div class="tp-tip">主角锁一滴血 · 切换即重刷该敌人</div>
+</div>
+
+<script src="js/core.js?v=2"></script>
+<script src="js/assets.js?v=2"></script>
+<script src="js/anim.js?v=2"></script>
+<script src="js/audio.js?v=2"></script>
+<script src="js/fx.js?v=2"></script>
+<script src="js/post.js?v=2"></script>
+<script src="js/entity.js?v=2"></script>
+<script src="js/player.js?v=2"></script>
+<script src="js/enemy.js?v=2"></script>
+<script src="js/level.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/game.js?v=2"></script>
 </body>
 </html>

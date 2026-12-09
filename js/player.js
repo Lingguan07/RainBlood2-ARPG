@@ -6,6 +6,17 @@
   'use strict';
   const U = RB.U, Fx = RB.Fx, Snd = RB.Audio, C = RB.CFG;
 
+  // ===== 测试开关：主角只在测试波次锁一滴血，正常关卡不受影响 =====
+  // 测试波次里血条照常扣，但血量保底 1 点不会死；控制台可实时切换 RB.TEST_GOD。
+  RB.TEST_GOD = true;
+  function isTestGod() {
+    return !!RB.TEST_GOD && !!(RB.Game && typeof RB.Game._inTestWave === 'function' && RB.Game._inTestWave());
+  }
+  /** 测试波次扣血后保底 1 点：血条会掉，但不会触发死亡 */
+  function clampTestHp(p) {
+    if (isTestGod() && p.hp < 1) p.hp = 1;
+  }
+
   const HERO = {
     MAX_HP: 320,
     MAX_MP: 100,
@@ -522,6 +533,7 @@
         // 普通格挡
         const dmg = Math.max(1, Math.round(atk.dmg * .16));
         this.hp -= dmg;
+        clampTestHp(this);
         this.guardHp = (this.guardHp === undefined ? 100 : this.guardHp) - atk.dmg * .55;
         this.vx = -this.face * atk.kb * .28;
         this.flashT = .06;
@@ -532,7 +544,7 @@
           this._guardIntro = this.clips.guardBrace.duration;
         }
         this.squashTo(.92, .14);
-        
+
         Fx.sparks(this.x + this.face * 40, this.y - 120, 12, -this.face);
         Fx.stop(4); Fx.shake(4, .2);
         Fx.text(this.x, this.y - 160, '格挡', { color: '#9fd8ff', size: 24, life: .6 });
@@ -853,12 +865,37 @@
       }
     }
 
+    /** 测试锁一滴血：即使有代码绕过 receiveHit 直接调 takeHit，也在这里兜住 */
+    takeHit(atk, o) {
+      const r = super.takeHit(atk, o);
+      clampTestHp(this);
+      return r;
+    }
+
+    /** 测试锁一滴血：致命伤不进入死亡流程，避免保底后 dead 仍是 true */
+    die(atk) {
+      if (isTestGod()) {
+        this.hp = 1;
+        this.dead = false;
+        return;
+      }
+      return super.die(atk);
+    }
+
     /** 被敌人击中时的入口（由 world 调用） */
     receiveHit(atk) {
       if (this.dead) return;
       if (this.invuln > 0) return;
       if (this.tryGuard(atk)) return;
       this.takeHit(atk);
+    }
+
+    /** 一键满血：测试面板按钮调用 */
+    fullHeal() {
+      this.hp = this.maxHp;
+      this.dead = false;
+      this.flashT = 0;
+      Fx.text(this.x, this.y - this.hurtH - 40, '满 血', { color: '#8affc0', size: 30, life: 1 });
     }
 
     draw(ctx) {

@@ -20,13 +20,18 @@
       this.frame = this.manifest.frame || 192;
     },
 
-    /** 收集所有资源路径 */
+    /** 收集所有资源路径。keys 是共用同一 src 的所有 key（同一张图只解码一次） */
     _collect() {
-      const m = this.manifest, list = [];
+      const m = this.manifest, map = new Map();
       for (const g of ['chara', 'fx', 'bg', 'ui']) {
-        for (const k in m[g]) list.push({ key: k, group: g, info: m[g][k] });
+        for (const k in m[g]) {
+          const src = m[g][k].src;
+          let item = map.get(src);
+          if (!item) { item = { keys: [], group: g, info: m[g][k] }; map.set(src, item); }
+          item.keys.push({ key: k, group: g });
+        }
       }
-      return list;
+      return Array.from(map.values());
     },
 
     /** 加载全部，onProgress(done,total,key) */
@@ -38,7 +43,7 @@
         const img = new Image();
         img.onload = () => { this._done(item, img, onProgress, resolve); };
         img.onerror = () => {
-          console.warn('[asset fail]', item.key, item.info.src);
+          console.warn('[asset fail]', item.keys[0].key, item.info.src);
           this._done(item, null, onProgress, resolve);
         };
         img.src = item.info.src;
@@ -46,16 +51,19 @@
     },
 
     _done(item, img, onProgress, resolve) {
-      const key = item.group === 'chara' ? 'c_' + item.key
-                : item.group === 'fx' ? 'f_' + item.key
-                : item.group === 'ui' ? 'u_' + item.key
-                : 'b_' + item.key;
       if (img) {
-        this.images[key] = img;
-        this._bySrc[item.info.src] = key;
+        for (const ref of item.keys) {
+          const key = ref.group === 'chara' ? 'c_' + ref.key
+                    : ref.group === 'fx' ? 'f_' + ref.key
+                    : ref.group === 'ui' ? 'u_' + ref.key
+                    : 'b_' + ref.key;
+          this.images[key] = img;
+        }
+        this._bySrc[item.info.src] = this.images['f_' + item.keys[0].key] ||
+          this.images['c_' + item.keys[0].key] || this.images['b_' + item.keys[0].key] || this.images['u_' + item.keys[0].key];
       }
       this.loaded++;
-      if (onProgress) onProgress(this.loaded, this.TOTAL, item.key);
+      if (onProgress) onProgress(this.loaded, this.TOTAL, item.keys[0].key);
       resolve();
     },
 
