@@ -253,6 +253,22 @@
       return e;
     }
 
+    /** 退出招式测试：清掉测试敌人与特效，推进到下一波剧情波次 */
+    exitTestWave(world) {
+      const w = this.data.waves[this.waveIdx];
+      if (!w || !w._test) return false;
+      this.spawned.forEach(e => { e.remove = true; e.dead = true; });
+      for (let i = world.enemies.length - 1; i >= 0; i--) {
+        if (world.enemies[i].remove) world.enemies.splice(i, 1);
+      }
+      this.spawned = [];
+      this.battleOn = false;
+      this.waveIdx++;
+      if (RB.Fx && RB.Fx.clear) RB.Fx.clear();
+      RB.bus.emit('waveClear', this.waveIdx);
+      return true;
+    }
+
     /* ================= 绘制 ================= */
     /** 背景（在相机变换下调用，传入相机 x） */
     drawBackground(ctx, camX) {

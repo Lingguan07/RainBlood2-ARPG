@@ -69,7 +69,7 @@
     /** 招式测试面板：填充敌人/招式下拉，绑定切换；面板在测试波次时显示 */
     _initTestPanel() {
       const $ = id => document.getElementById(id);
-      const panel = $('testPanel'), es = $('testEnemySel'), as = $('testAtkSel'), btn = $('testSwitchBtn'), heal = $('testHealBtn');
+      const panel = $('testPanel'), es = $('testEnemySel'), as = $('testAtkSel'), btn = $('testSwitchBtn'), heal = $('testHealBtn'), mp = $('testMpBtn'), exit = $('testExitBtn');
       if (!panel || !es || !as || !btn) return;
       this._testPanel = panel;
       // 敌人下拉：只列正式关卡里真正出场的敌人，测试波次不算
@@ -108,6 +108,21 @@
         this.player.fullHeal();
         Snd.play('uiok');
         UI.tip('主角已回满血', 1.2);
+      };
+      if (mp) mp.onclick = () => {
+        if (!this.player) return;
+        this.player.fullMp();
+        Snd.play('uiok');
+        UI.tip('主角已回满气', 1.2);
+      };
+      if (exit) exit.onclick = () => {
+        if (!this.level || !this.world || !this.player) return;
+        if (!this.level.exitTestWave(this.world)) return;
+        this.player.x = 240;
+        this.player.vx = 0;
+        this.cam.x = 0;
+        Snd.play('uiok');
+        UI.tip('已退出测试 · 进入剧情', 1.6);
       };
     },
 

@@ -899,6 +899,20 @@
    "w": 960,
    "h": 576
   },
+  "e_soul-hideslash": {
+   "src": "assets/fx/soul-hideslash.png",
+   "cols": 5,
+   "rows": 7,
+   "w": 960,
+   "h": 1344
+  },
+  "e_soul-powerslash": {
+   "src": "assets/fx/soul-powerslash.png",
+   "cols": 5,
+   "rows": 11,
+   "w": 960,
+   "h": 2112
+  },
   "001-Action01": {
    "src": "assets/fx/001-Action01.png",
    "cols": 5,
@@ -1123,6 +1137,13 @@
    "w": 960,
    "h": 1536
   },
+  "moonattack2": {
+   "src": "assets/fx/moonattack2.png",
+   "cols": 5,
+   "rows": 8,
+   "w": 960,
+   "h": 1536
+  },
   "moonactionmap": {
    "src": "assets/fx/moonactionmap.png",
    "cols": 5,
@@ -1326,12 +1347,26 @@
    "w": 960,
    "h": 3264
   },
+  "yuyaoattack": {
+   "src": "assets/fx/yuyaoattack.png",
+   "cols": 5,
+   "rows": 9,
+   "w": 960,
+   "h": 1824
+  },
   "yuyaotieguishowup": {
    "src": "assets/fx/yuyaotieguishowup.png",
    "cols": 5,
    "rows": 2,
    "w": 960,
    "h": 384
+  },
+  "fatthinactions": {
+   "src": "assets/fx/fatthinactions.png",
+   "cols": 5,
+   "rows": 4,
+   "w": 960,
+   "h": 768
   },
   "evilboyaction": {
    "src": "assets/fx/evilboyaction.png",

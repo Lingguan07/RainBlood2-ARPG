@@ -898,6 +898,12 @@
       Fx.text(this.x, this.y - this.hurtH - 40, '满 血', { color: '#8affc0', size: 30, life: 1 });
     }
 
+    /** 一键满气：测试面板按钮调用 */
+    fullMp() {
+      this.mp = this.maxMp;
+      Fx.text(this.x, this.y - this.hurtH - 40, '满 气', { color: '#ffd764', size: 30, life: 1 });
+    }
+
     draw(ctx) {
       super.draw(ctx);
     }
