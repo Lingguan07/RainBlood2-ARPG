@@ -355,7 +355,7 @@
       hit: { w: 136, h: 136, ox: 64, oy: 84 },
       sheets: { idle: 'triyingmei_idle', walk: 'triyingmei_walk', hurt: 'triyingmei_atk', miss: 'triyingmei_miss' },
       idleFps: 7, walkFps: 8.3, atkFps: 19,
-      // 无专属 fx 动作条（3yingmei 是站立图），不用影魅的动作条；回退到 own idle 兜底
+      atkAnim: { sheet: 'e_yingmeiaction', to: 14, fps: 17 },
       fxScale: 1.35,
       shadow: .66, dash: true,
     },

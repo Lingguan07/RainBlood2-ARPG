@@ -1368,13 +1368,6 @@
    "w": 960,
    "h": 768
   },
-  "evilboyaction": {
-   "src": "assets/fx/evilboyaction.png",
-   "cols": 5,
-   "rows": 2,
-   "w": 960,
-   "h": 384
-  },
   "e_biaoshi14action": {
    "src": "assets/fx/biaoshi14action.png",
    "cols": 5,
