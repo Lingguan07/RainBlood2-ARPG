@@ -130,7 +130,7 @@
       idleFps: 6, walkFps: 10, atkFps: 16,
       // 普攻直接用动作条里自带的刀光；技能刀光另外用 fx 画在身前，不混进角色动作。
       attacks: [
-        { // 普攻：0~5 格连续播放，含第 1、3 格的刀光，动作和判定同时开始、同时结束。
+        { // 普攻：0~5 格连续播放，含第 1、3 格自带的刀光；命中与动作同时结束。
           id: 'slash', weight: 4,
           anim: { sheet: 'e_shanzeiaction2', to: 5, fps: 7 },
           dmg: 15, windup: .48, active: .11, recover: .4, cd: .42,
@@ -162,7 +162,7 @@
       attacks: [
         { // 普攻：0~7 格是角色挥剑。
           id: 'slash', weight: 4,
-          anim: { sheet: 'e_muxiaokuiaction', from: 0, to: 7, fps: 9 },
+          anim: { sheet: 'e_muxiaokuiaction', from: 0, to: 7, fps: 7 },
           dmg: 16, windup: .56, active: .13, recover: .46, cd: .5,
           maxRange: 200, standRange: 170,
           hits: [{ at: .05, kb: 360 }],
@@ -242,8 +242,8 @@
       hit: { w: 246, h: 200, ox: 128, oy: 130 },
       sheets: { idle: 'slashguichai_idle', walk: 'slashguichai_walk', hurt: 'slashguichai_atk', miss: 'slashguichai_miss' },
       idleFps: 4.6, walkFps: 8.3, atkFps: 13,
-      // 角色动作取 0~4 格举镰劈下；第 3 格是倒着的，跳过。5~8 格是刀光，命中时叠在身前。
-      atkAnim: { sheet: 'e_slashguichaiaction', to: 4, fps: 11, skipFrames: [3], fxFrom: 5, fxTo: 8 },
+      // 只有 5 帧角色动作（慢速重劈），帧率压低 → 挥砍正好落在判定帧上
+      atkAnim: { sheet: 'e_slashguichaiaction', to: 4, fps: 7, fxFrom: 5, fxTo: 8 },
       fxScale: 2.0,
       shadow: 1.95, elite: true,
     },
@@ -266,12 +266,12 @@
       hit: { w: 168, h: 140, ox: 84, oy: 94 },
       sheets: { idle: 'baijianke_idle', walk: 'baijianke_walk', hurt: 'baijianke_atk', miss: 'baijianke_miss' },
       idleFps: 6.4, walkFps: 8.3, atkFps: 18,
-      // 普攻取 action 表 0~1 格拔刀；疾斩取 0~4 格冲刺斩；腾斩取 action2 表 0~4 格跃起挥刀。
+      // 普攻取 action 表 0~1 格拔刀，命中时叠一帧刀光（13 格，偏玩家侧）；疾斩取 0~4 格冲刺斩；腾斩取 action2 表 0~4 格跃起挥刀。
       attacks: [
-        { // 普攻：0~1 格是拔刀起手，命中时叠一帧刀光。
+        { // 普攻：0~1 格是拔刀起手，命中时叠同表 13 格单帧刀光；offX:180 偏向玩家侧，offY:40 往下压。
           id: 'slash', weight: 4,
           anim: { sheet: 'e_baijianke_action', to: 1, fps: 8 },
-          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [13], fps: 12, z: 55, blend: 'lighter' }],
+          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [13], fps: 12, offX: 180, offY: 40, z: 55, blend: 'lighter' }],
           dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
           maxRange: 152, standRange: 130,
         },
@@ -282,9 +282,9 @@
           dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
           maxRange: 152, standRange: 130,
           hits: [{ at: .04, arc: false }],
-          // 刀气取 17/18 格白色月牙；14 格是金色圆环，不用。
-          // offX:110，baseFace:-1，朝玩家。
-          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [17, 18], fps: 12, offX: 110, z: 55, blend: 'lighter', baseFace: -1 }],
+          // 刀气按 10/11 斩击圈 → 13 横向光条 → 16/17/18/19 白刃月牙逐格铺开；14 金环、15 红斩不用。
+          // offX:160，baseFace:-1，偏向玩家侧，避免刃光右缘盖回自己身上。
+          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [10, 11, 13, 16, 17, 18, 19], fps: 12, offX: 160, z: 55, blend: 'lighter', baseFace: -1 }],
           rush: { at: 0, vx: 190 },
         },
         { // 腾斩：action2 表 0~4 格是跃起挥刀；5~6 格同样是残影，不用。刀气在命中时叠出。
@@ -294,8 +294,8 @@
           dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
           maxRange: 152, standRange: 130,
           hits: [{ at: .04, arc: false }],
-          // action2 表 13/14 是空图；刀气取 action 表 17/18 格白色月牙，offX:110，baseFace:-1，朝玩家。
-          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [17, 18], fps: 12, offX: 110, z: 55, blend: 'lighter', baseFace: -1 }],
+          // action2 表 13/14 是空图；刀气取 action 表 10/11/13/16/17/18/19 白刃序列，offX:160，baseFace:-1，偏向玩家侧。
+          fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [10, 11, 13, 16, 17, 18, 19], fps: 12, offX: 160, z: 55, blend: 'lighter', baseFace: -1 }],
           rush: { at: 0, vx: 190 },
         },
       ],
@@ -313,16 +313,11 @@
       //   fanxing-ren = 角色动作（举剑、挥手、收势）；fangxing-jian = 纯飞剑特效，画面上没有角色。
       // 飞剑特效另外用 fx 画在身前，不混进角色动作。
       attacks: [
-        { // 御剑突刺（远程）：0~22 格是角色举剑、挥手和大剑化剑气。
-          // 飞剑取 2~24 格细剑；0~1 是粗月牙，不用。
-          id: 'swordThrust', weight: 3,
-          anim: { sheet: 'e_xingmang-fanxing-ren', from: 0, to: 22, fps: 13 },
-          dmg: 17, windup: .42, active: .14, recover: .32, cd: .7,
-          minRange: 90, maxRange: 340, standRange: 250,
-          hit: { w: 150, h: 130, ox: 165, oy: 96 },
-          // 角色动作 23 格、飞剑 23 格，同起同收。
-          fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian', from: 2, to: 24, fps: 13, scale: 1.1, offX: 70, offY: -96, z: 55, blend: 'lighter' }],
-          hits: [{ at: 0, dmg: 17, kb: 460, kbY: 90, hitstop: 8, shake: 9, arc: false }],
+        { // 普攻：104~119 格是「举刃→劈下→收势」一段完整挥击；不叠飞剑特效。
+          id: 'slash', weight: 4,
+          anim: { sheet: 'e_xingmang-fanxing-ren', from: 104, to: 119, fps: 20 },
+          dmg: 16, windup: .38, active: .1, recover: .32, cd: .34,
+          maxRange: 146, standRange: 126,
         },
         { // 万剑归宗：先在站姿第 0 格停住做前摇，判定那一下再播 15~24 格御剑挥手。
           id: 'swordFlurry', label: '御 剑 · 万 剑 归 宗', weight: 2,
@@ -368,14 +363,13 @@
       hit: { w: 184, h: 170, ox: 92, oy: 116 },
       sheets: { idle: 'zuoshang_idle', walk: 'zuoshang_walk', hurt: 'zuoshang_atk', miss: 'zuoshang_miss' },
       idleFps: 5, walkFps: 5.6, atkFps: 14,
-      // 普攻只用 shanggongji 前 5 格拔刀起手；5~34 格是金色斩击特效，不加。
+      // 普攻只用 shanggongji 前 5 格拔刀起手；5~34 格金色斩击特效不加。
       attacks: [
         {
           id: 'swiftDraw',
           anim: { sheet: 'shanggongji', to: 4, fps: 8 },
-          dmg: 25, windup: .5, active: .2, recover: .55, cd: 1.1,
-          maxRange: 200, standRange: 170,
-          rush: { at: .04, vx: 230 },
+          dmg: 21, windup: .58, active: .12, recover: .5, cd: .55,
+          maxRange: 168, standRange: 144,
         },
       ],
       fxScale: 1.7,
@@ -389,15 +383,13 @@
       // 原 atk 指向的 zangwudi_skill 在 manifest 里不存在，改用基础形态的受击图
       sheets: { idle: 'zangwudi_idle', walk: 'zangwudi_walk', hurt: 'zangwudi_atk', miss: 'zangwudi_miss' },
       idleFps: 4.2, walkFps: 8.3, atkFps: 12,
-      // 0~17 格是角色拔刀挥斩，18~34 格是血光爆裂特效；24~28 格是黑影巨人，62~69 格是月牙弧。
-      atkAnim: { sheet: 'e_zangwudiaction', to: 17, fps: 19, fxFrom: 18, fxTo: 34 },
       attacks: [
-        { // 常规斩：只取 0~15 格拔刀挥斩；16/17 格是大片白色刀光，普攻不用。单段判定。
+        { // 常规斩：取 0~28 格拔刀挥斩；命中时叠同表 29~34 格特效。单段判定。
           id: 'slash', weight: 4,
-          anim: { sheet: 'e_zangwudiaction', to: 15, fps: 19 },
+          anim: { sheet: 'e_zangwudiaction', to: 28, fps: 19, fxFrom: 29, fxTo: 34 },
           dmg: 30, windup: .78, active: .16, recover: .62, cd: .5,
           maxRange: 250, standRange: 210,
-          hits: [{ at: 0, kb: 480, kbY: 60, arc: false }],
+          hits: [{ at: 0, kb: 480, kbY: 60 }],
         },
         { // 月牙：62~69 格是黑色月牙弧；71~89 格是白烟爆裂，不用。
           id: 'moonSlash', label: '月 牙', weight: 1,
