@@ -77,17 +77,21 @@
           fx: [{ at: .06, sheet: 'e_tieguishuanghong', frames: [53], fps: 14, scale: 1.3, offX: 104, offY: 88 }],
           sfx: [{ at: .04, key: 'hitbig', vol: .45 }],
         },
-        { // 震裂：蓄力→砸地→上勾。画面上是两个独立动作，故配两段判定
+        { // 震裂：蓄力砸地→上勾→冰柱爆发，一招内接完；本体取有角色的连续格，纯冰柱格另作 fx 叠加。
           id: 'zhenlie', label: '震 裂',
-          anim: { sheet: 'e_tieguizhenlie', from: 0, to: 24, fps: 21 },
-          hit: { w: 176, h: 168, ox: 92, oy: 104 },
-          dmg: 13, windup: .52, active: .22, recover: .42, cd: 1.6,
-          maxRange: 150, standRange: 128, weight: 2,
+          anim: { sheet: 'e_tieguizhenlie', from: 0, to: 49, fps: 26, skipFrames: [25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45] },
+          hit: { w: 200, h: 180, ox: 100, oy: 110 },
+          dmg: 13, windup: .6, active: .5, recover: .5, cd: 1.8,
+          maxRange: 200, standRange: 172, weight: 2,
+          fx: [
+            { at: .12, sheet: 'e_tieguizhenlie', frames: [29, 31, 33, 35, 37, 39, 41, 43], fps: 18, scale: 1.6, z: 55, blend: 'source-over', snap: false },
+          ],
           hits: [
             { at: .02, arc: false, kb: 380, hitstop: 6, shake: 8, stun: .4 },
             { at: .12, arc: false, dmg: 19, kb: 480, kbY: 300, hitstop: 8, shake: 10, stun: .55 },
+            { at: .3, arc: false, dmg: 25, kb: 380, kbY: 220, hitstop: 8, shake: 10, stun: .55 },
           ],
-          sfx: [{ at: .04, key: 'explode', vol: .55 }, { at: .12, key: 'hitbig', vol: .5 }],
+          sfx: [{ at: .04, key: 'explode', vol: .55 }, { at: .12, key: 'hitbig', vol: .5 }, { at: .3, key: 'explode', vol: .55 }],
         },
       ],
     },
@@ -380,9 +384,9 @@
       sheets: { idle: 'zangwudi_idle', walk: 'zangwudi_walk', hurt: 'zangwudi_atk', miss: 'zangwudi_miss' },
       idleFps: 4.2, walkFps: 8.3, atkFps: 12,
       attacks: [
-        { // 常规斩：取 0~28 格拔刀挥斩；命中时叠同表 29~34 格特效。单段判定。
+        { // 常规斩：只取 0~21 格拔刀挥斩；22~28 黑手与 29~34 爆裂帧已交给「裂骨」，不再重复播。
           id: 'slash', weight: 4,
-          anim: { sheet: 'e_zangwudiaction', to: 28, fps: 19, fxFrom: 29, fxTo: 34 },
+          anim: { sheet: 'e_zangwudiaction', to: 21, fps: 19 },
           dmg: 30, windup: .78, active: .16, recover: .62, cd: .5,
           maxRange: 250, standRange: 210,
           hits: [{ at: 0, kb: 480, kbY: 60 }],
@@ -395,6 +399,44 @@
           fx: [
             { at: .02, sheet: 'e_zangwudiaction', frames: [29, 30], fps: 10, scale: 1.4, offX: 130, offY: -150, z: 55, blend: 'lighter' },
             { at: .06, sheet: 'e_zangwudiaction', from: 62, to: 69, fps: 14, scale: 1.6, offX: 150, offY: -160, z: 56, blend: 'source-over' },
+          ],
+        },
+        { // 怒冲：只取 5~12 格低身突进，不再借用含黑手的 0~28 整条动作；命中时击飞。
+          id: 'charge', label: '怒 冲', weight: 1,
+          anim: { sheet: 'e_zangwudiaction', frames: [5, 6, 7, 8, 9, 10, 11, 12], fps: 20 },
+          hit: { w: 240, h: 300, ox: 60, oy: 150 },
+          dmg: 34, windup: .12, active: .28, recover: .38, cd: 1.1,
+          maxRange: 400, standRange: 200,
+          rush: { at: 0, vx: 720 },
+          hits: [{ at: .1, dmg: 34, kb: 700, kbY: 380, hitstop: 9, shake: 14, stun: .7, life: .5, arc: false }],
+          sfx: [{ at: .1, key: 'dash', vol: .8 }],
+        },
+        { // 裂骨：本体保持葬无地正常 0~8 帧；黑手按旧幽影的分层方式放在身前玩家位，五段挑飞压在前 .32s。
+          id: 'pinch', label: '裂 骨', weight: 1,
+          anim: { sheet: 'e_zangwudiaction', from: 0, to: 8, fps: 15 },
+          hit: { w: 300, h: 280, ox: 150, oy: 165 },
+          dmg: 26, windup: .16, active: .5, recover: .5, cd: 1.25,
+          maxRange: 250, standRange: 210,
+          hits: [
+            { at: 0, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .08, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .16, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .24, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .32, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+          ],
+          fx: [
+            // 前五帧 24~28 与五段 hit 逐帧对齐；后面定格 28 延长黑影，覆盖击飞滞空。
+            { at: 0, sheet: 'e_zangwudiaction', frames: [24, 25, 26, 27, 28, 28, 28, 28, 28, 28, 28, 28], fps: 10.6, scale: 3.2, offX: 210, offY: 96, z: -5, blend: 'source-over', follow: false, snap: false },
+            // 每次击飞各配一次爆裂，避免只有第一下有光。
+            { at: 0, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
+            { at: .08, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
+            { at: .16, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
+            { at: .24, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
+            { at: .32, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
+          ],
+          sfx: [
+            { at: 0, key: 'explode', vol: .5 }, { at: .08, key: 'explode', vol: .5 }, { at: .16, key: 'explode', vol: .5 },
+            { at: .24, key: 'explode', vol: .5 }, { at: .32, key: 'explode', vol: .5 },
           ],
         },
       ],
@@ -833,7 +875,7 @@
       this.invuln = .25;
       this.aggro = 1;
       this.boss = !!T.boss;
-      if (this.boss) { this.phase = 1; this.specialCD = 4; }
+      if (this.boss) { this.phase = 1; }
       // 招式表：单招式的敌人也会被normalizeAttacks合成为“一招”，下面的流程对两者一致
       this.attacks = normalizeAttacks(T);   // 【招式参数表】每招的：伤害/判定框/前摇判定后摇/距离/权重… —— 运行时读数值的唯一真值来源
       this.scripts = this.attacks.map(buildScript);  // 【事件时间轴】attacks[i] 编译出的事件表
@@ -1110,7 +1152,6 @@
           break;
         }
       }
-      if (this.boss && this.state !== 'hurt') this._bossExtra(dt, p, world);
     }
 
     /**
@@ -1246,51 +1287,6 @@
       }
       Fx.dust(this.x + facing * 40, C.GROUND_Y, 4, -facing);
       Snd.play('slash', { vol: .45 });
-    }
-
-    /* ---------------- BOSS 专属 ---------------- */
-    _bossExtra(dt, p, world) {
-      this.specialCD -= dt;
-      if (this.specialCD > 0 || this.ai === 'attack' || this.ai === 'windup') return;
-      // 特殊技：突进冲击 / 地面裂斩
-      this.specialCD = this.enraged ? U.rand(2.6, 4) : U.rand(4.5, 6.5);
-      const choice = Math.random();
-      if (choice < .5) {
-        // 突进撞击：复用第 0 招的动作条，但判定由下面的 setTimeout 自己接管（跳过事件表）
-        // fix: 这种写死的应该删掉，改用attacks配置多招式来做
-        this._setAtk(0);
-        this._scIdx = this.scripts[0].length;      // 事件表直接走完 → 不再触发普通判定
-        this.ai = 'attack'; this.aiT = 0;
-        this.play(this._atkClip, true);
-        const dir = U.sign(p.x - this.x) || 1;
-        this.face = dir;
-        this.vx = dir * 720;
-        this._chargeDir = dir; this._chargeN = 0;
-        Fx.text(this.x, this.y - 340, '怒 冲', { color: '#ff3a2a', size: 30, life: .9 });
-        Snd.play('dash', { vol: .8 });
-        const t0 = setTimeout(() => {
-          if (this.dead) return;
-          this.makeHit({ w: 240, h: 300, ox: 60, oy: 150, dmg: 34, kb: 700, kbY: 380, hitstop: 9, shake: 14, stun: .7, life: .5, pierce: true });
-          Fx.shake(14, .5); Fx.screenFlash(.3, '#ff4040');
-          for (let i = 0; i < 12; i++) Fx.dust(this.x - dir * i * 40, C.GROUND_Y, 3, -dir);
-        }, 120);
-        setTimeout(() => { if (!this.dead) { this.vx = 0; this.ai = 'idle'; this.aiT = 0; this.cd = .6; } }, 620);
-      } else {
-        // 地面裂斩：范围爆炸
-        const tx = p.x;
-        Fx.text(tx, C.GROUND_Y - 260, '裂 地', { color: '#ff3a2a', size: 30, life: 1 });
-        for (let i = 0; i < 5; i++) {
-          setTimeout(() => {
-            if (this.dead) return;
-            Fx.add(new RB.SpriteFx('e_tieguizhenlie', tx + U.rand(-60, 60), C.GROUND_Y, { scale: 1.7, alpha: .9, z: 30 }));
-            Fx.shake(9, .3);
-            Fx.dust(tx + U.rand(-70, 70), C.GROUND_Y, 12, 0);
-            Snd.play('explode', { vol: .5 });
-            const hb = { owner: this, team: 1, box: { x: tx - 130, y: C.GROUND_Y - 170, w: 260, h: 170 }, dmg: 26, kb: 500, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, hitSet: new Set(), pierce: true, t: 0, type: 'enemy' };
-            this.activeHits.push(hb);
-          }, i * 130);
-        }
-      }
     }
 
     onParried(player) {
