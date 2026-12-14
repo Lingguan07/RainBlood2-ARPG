@@ -128,26 +128,7 @@
       hit: { w: 132, h: 140, ox: 66, oy: 92 },
       sheets: { idle: 'shanzei2_idle', walk: 'shanzei2_walk', hurt: 'shanzei2_atk', miss: 'shanzei2_miss' },
       idleFps: 6, walkFps: 10, atkFps: 16,
-      // 普攻直接用动作条里自带的刀光；技能刀光另外用 fx 画在身前，不混进角色动作。
-      attacks: [
-        { // 普攻：0~5 格连续播放，含第 1、3 格自带的刀光；命中与动作同时结束。
-          id: 'slash', weight: 4,
-          anim: { sheet: 'e_shanzeiaction2', to: 5, fps: 7 },
-          dmg: 15, windup: .48, active: .11, recover: .4, cd: .42,
-          maxRange: 132, standRange: 113,
-          hits: [{ at: 0, dmg: 15, kb: 360 }],
-        },
-        { // 血刃斩：先停在第 0 格做前摇，挥刀时跳到第 2、4 格；不播普攻那两格刀光。
-          // 第 6~8 格是血刃和血溅，跟挥刀同时出现，刀落下时就有特效。
-          id: 'bloodSlash', label: '血 刃 斩', weight: 2,
-          anim: { sheet: 'e_shanzeiaction2', frames: [0,0,0,0, 2,4], fps: 7 },
-          dmg: 19, windup: .6, active: .14, recover: .46, cd: .9,
-          maxRange: 168, standRange: 140,
-          // 特效往身前挪 120 像素（offX），以 18fps 短促播放。
-          fx: [{ at: 0, sheet: 'e_shanzeiaction2', frames: [6, 7, 8], fps: 18, offX: 120, z: 55, blend: 'lighter' }],
-          hits: [{ at: 0, dmg: 19, kb: 460, kbY: 80, arc: false }],
-        },
-      ],
+      atkAnim: { sheet: 'e_shanzeiaction2', to: 6, fps: 7, fxFrom: 7, fxTo: 9 },
       fxScale: 1.4,
       shadow: 1.0,
     },
@@ -266,11 +247,11 @@
       hit: { w: 168, h: 140, ox: 84, oy: 94 },
       sheets: { idle: 'baijianke_idle', walk: 'baijianke_walk', hurt: 'baijianke_atk', miss: 'baijianke_miss' },
       idleFps: 6.4, walkFps: 8.3, atkFps: 18,
-      // 普攻取 action 表 0~1 格拔刀，命中时叠一帧刀光（13 格，偏玩家侧）；疾斩取 0~4 格冲刺斩；腾斩取 action2 表 0~4 格跃起挥刀。
+      // 普攻取 action 表 0~7 格完整拔刀挥砍，命中时叠一帧刀光（13 格，偏玩家侧）；疾斩取 0~4 格冲刺斩；腾斩取 action2 表 0~4 格跃起挥刀。
       attacks: [
-        { // 普攻：0~1 格是拔刀起手，命中时叠同表 13 格单帧刀光；offX:180 偏向玩家侧，offY:40 往下压。
+        { // 普攻：0~1 格拔刀起手、2~4 格挥砍、5~7 格收势；命中叠同表 13 格单帧刀光，offX:180 偏向玩家侧、offY:40 往下压。
           id: 'slash', weight: 4,
-          anim: { sheet: 'e_baijianke_action', to: 1, fps: 8 },
+          anim: { sheet: 'e_baijianke_action', to: 7, fps: 10 },
           fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [13], fps: 12, offX: 180, offY: 40, z: 55, blend: 'lighter' }],
           dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
           maxRange: 152, standRange: 130,
@@ -391,27 +372,15 @@
           maxRange: 250, standRange: 210,
           hits: [{ at: 0, kb: 480, kbY: 60 }],
         },
-        { // 月牙：62~69 格是黑色月牙弧；71~89 格是白烟爆裂，不用。
+        { // 月牙：角色只有 60/61 两格挥刀，重复播放拉长动作；62~69 格是黑色月牙弧；71~89 格白烟爆裂不用。
           id: 'moonSlash', label: '月 牙', weight: 1,
-          anim: { sheet: 'e_zangwudiaction', from: 60, to: 61, fps: 9 },
+          anim: { sheet: 'e_zangwudiaction', frames: [60, 60, 60, 61, 61, 61], fps: 9 },
           dmg: 24, windup: .6, active: .16, recover: .5, cd: .7,
           maxRange: 280, standRange: 230,
           fx: [
             { at: .02, sheet: 'e_zangwudiaction', frames: [29, 30], fps: 10, scale: 1.4, offX: 130, offY: -150, z: 55, blend: 'lighter' },
             { at: .06, sheet: 'e_zangwudiaction', from: 62, to: 69, fps: 14, scale: 1.6, offX: 150, offY: -160, z: 56, blend: 'source-over' },
           ],
-        },
-        { // 幽影：0~8 格拔刀，24~28 格是黑影巨人；黑色主体用 source-over。
-          id: 'shadowSkill', label: '幽 影', weight: 2,
-          anim: { sheet: 'e_zangwudiaction', from: 0, to: 8, fps: 15 },
-          dmg: 34, windup: .85, active: .2, recover: .65, cd: 1.4,
-          maxRange: 290, standRange: 240,
-          hit: { w: 320, h: 340, ox: 160, oy: 180 },
-          fx: [
-            { at: .04, sheet: 'e_zangwudiaction', frames: [24, 25, 26, 27, 28], fps: 12, scale: 3.2, offX: 130, offY: 96, z: -5, blend: 'source-over' },
-            { at: .1, sheet: 'e_zangwudiaction', from: 31, to: 34, fps: 16, scale: 1.35, offX: 90, offY: -120, z: 56, blend: 'lighter' },
-          ],
-          hits: [{ at: .1, dmg: 34, kb: 520, kbY: 140, hitstop: 7, shake: 8 }],
         },
       ],
       fxScale: 2.8,
