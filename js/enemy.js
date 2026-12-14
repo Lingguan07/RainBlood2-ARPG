@@ -384,7 +384,8 @@
           id: 'slash', weight: 4,
           anim: { sheet: 'e_zangwudiaction', to: 28, fps: 19, fxFrom: 29, fxTo: 34 },
           dmg: 30, windup: .78, active: .16, recover: .62, cd: .5,
-          maxRange: 250,
+          maxRange: 250, standRange: 210,
+          hits: [{ at: 0, kb: 480, kbY: 60 }],
         },
         { // 月牙：角色只有 60/61 两格挥刀，重复播放拉长动作；62~69 格是黑色月牙弧；71~89 格白烟爆裂不用。
           id: 'moonSlash', label: '月 牙', weight: 1,
