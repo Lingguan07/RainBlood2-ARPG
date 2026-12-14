@@ -128,7 +128,22 @@
       hit: { w: 132, h: 140, ox: 66, oy: 92 },
       sheets: { idle: 'shanzei2_idle', walk: 'shanzei2_walk', hurt: 'shanzei2_atk', miss: 'shanzei2_miss' },
       idleFps: 6, walkFps: 10, atkFps: 16,
-      atkAnim: { sheet: 'e_shanzeiaction2', to: 6, fps: 7, fxFrom: 7, fxTo: 9 },
+      // 本体只播有角色的 0/2/4/5（挥砍途中不消失）；特效按录屏时序：挥刀先出第二帧刀光，命中再出血刃，都取自同一张表。
+      attacks: [
+        { // 普攻
+          id: 'slash', weight: 1,
+          anim: { sheet: 'e_shanzeiaction2', frames: [0, 2, 4, 5], fps: 7 },
+          fx: [
+            // 0~6 格里的特效帧按顺序播：1 青黄刀光 → 3 白刀光弧 → 6 白色大刀光；默认叠加保留发白
+            { at: 0, snap: false, sheet: 'e_shanzeiaction2', frames: [1, 3, 6], fps: 14 },
+            { at: .07, snap: false, sheet: 'e_shanzeiaction2', frames: [7, 8, 9], fps: 10 }, // 第二段刀光（帧3）开始时同时出血刃
+          ],
+          // 命中判定放在攻击态起点；关掉默认挥击叠层，刀光由上面的 fx 单独给出
+          hits: [{ at: 0, arc: false }],
+          dmg: 15, windup: .48, active: .11, recover: .4, cd: .42,
+          maxRange: 132, standRange: 113,
+        },
+      ],
       fxScale: 1.4,
       shadow: 1.0,
     },
@@ -369,8 +384,7 @@
           id: 'slash', weight: 4,
           anim: { sheet: 'e_zangwudiaction', to: 28, fps: 19, fxFrom: 29, fxTo: 34 },
           dmg: 30, windup: .78, active: .16, recover: .62, cd: .5,
-          maxRange: 250, standRange: 210,
-          hits: [{ at: 0, kb: 480, kbY: 60 }],
+          maxRange: 250,
         },
         { // 月牙：角色只有 60/61 两格挥刀，重复播放拉长动作；62~69 格是黑色月牙弧；71~89 格白烟爆裂不用。
           id: 'moonSlash', label: '月 牙', weight: 1,
