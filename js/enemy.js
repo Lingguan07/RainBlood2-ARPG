@@ -46,6 +46,7 @@
                              at = 进入判定阶段后的秒数；arc=false 可关掉「叠加动作条特效帧」
                              （段内写的 dmg/kb/... 只覆盖这一段，没写的回落到招式级 → 再回落到默认公式）
        fx                    [{ at, sheet, frames | from,to, fps, scale, offX, offY, alpha, blend, z, follow }] 附加特效
+                             at = 进入判定阶段后的秒数，配置多少就多少，不会自动对齐命中
                              follow（默认 true）= 特效是否跟随本体：
                                true  → 每帧按本体当前位置重算坐标（offX 会 *face：朝右 +1/朝左 -1）
                                        即偏移始终朝「身前」
@@ -84,7 +85,7 @@
           dmg: 13, windup: .6, active: .5, recover: .5, cd: 1.8,
           maxRange: 200, standRange: 172, weight: 2,
           fx: [
-            { at: .12, sheet: 'e_tieguizhenlie', frames: [29, 31, 33, 35, 37, 39, 41, 43], fps: 18, scale: 1.6, z: 55, blend: 'source-over', snap: false },
+            { at: .12, sheet: 'e_tieguizhenlie', frames: [29, 31, 33, 35, 37, 39, 41, 43], fps: 18, scale: 1.6, z: 55, blend: 'source-over' },
           ],
           hits: [
             { at: .02, arc: false, kb: 380, hitstop: 6, shake: 8, stun: .4 },
@@ -139,8 +140,8 @@
           anim: { sheet: 'e_shanzeiaction2', frames: [0, 2, 4, 5], fps: 7 },
           fx: [
             // 0~6 格里的特效帧按顺序播：1 青黄刀光 → 3 白刀光弧 → 6 白色大刀光；默认叠加保留发白
-            { at: 0, snap: false, sheet: 'e_shanzeiaction2', frames: [1, 3, 6], fps: 14 },
-            { at: .07, snap: false, sheet: 'e_shanzeiaction2', frames: [7, 8, 9], fps: 10 }, // 第二段刀光（帧3）开始时同时出血刃
+            { at: 0, sheet: 'e_shanzeiaction2', frames: [1, 3, 6], fps: 14 },
+            { at: .07, sheet: 'e_shanzeiaction2', frames: [7, 8, 9], fps: 10 }, // 第二段刀光（帧3）开始时同时出血刃
           ],
           // 命中判定放在攻击态起点；关掉默认挥击叠层，刀光由上面的 fx 单独给出
           hits: [{ at: 0, arc: false }],
@@ -160,25 +161,31 @@
       idleFps: 5.5, walkFps: 9.8, atkFps: 15,
       // 动作条第 45~59 格是全黑，三段招式都绕开这一段。
       attacks: [
-        { // 普攻：0~7 格是角色挥剑。
+        { // 普攻：0~4 格是角色起手；白色斩击 5~7 格由 fx 在命中时递进播放，放慢保证三帧都出。
           id: 'slash', weight: 4,
-          anim: { sheet: 'e_muxiaokuiaction', from: 0, to: 7, fps: 7 },
+          anim: { sheet: 'e_muxiaokuiaction', from: 0, to: 4, fps: 7 },
           dmg: 16, windup: .56, active: .13, recover: .46, cd: .5,
           maxRange: 200, standRange: 170,
           hits: [{ at: .05, kb: 360 }],
+          fx: [
+            { at: .05, sheet: 'e_muxiaokuiaction', frames: [5, 6, 7], fps: 12, z: 55, blend: 'source-over' },
+          ],
         },
-        { // 葵连斩：24~28 格是连续剑击；特效只取 29~31 格黄叉和 43 格红叉。
+        { // 葵连斩：24/25/28 是角色干净帧；26/27 的黄光和 29~31 黄叉、43 红叉都走 fx。
           // 32~36、44 格是月牙和金环，这里不用。
           id: 'goldSlash', label: '葵 连斩',
-          anim: { sheet: 'e_muxiaokuiaction', from: 24, to: 28, fps: 11 },
-          dmg: 18, windup: .6, active: .15, recover: .5, cd: .85, weight: 3,
+          anim: { sheet: 'e_muxiaokuiaction', frames: [24, 25, 28, 28], fps: 6 },
+          dmg: 18, windup: .3, active: .15, recover: .5, cd: .85, weight: 3,
           maxRange: 210, standRange: 175,
-          // 第一下击退 60，第二下击退 460；特效只在命中那一下播完。
+          // 黄光/黄叉各一段判定，红叉收尾击退；三段都和各自 fx 同起，原第一段 18 拆成 10+8，总伤害不变。
           hits: [
-            { at: 0, dmg: 18, kb: 60 }, { at: .45, dmg: 20, kb: 460 },
+            { at: 0, dmg: 10, kb: 60 },
+            { at: .08, dmg: 8, kb: 120 },
+            { at: .45, dmg: 20, kb: 460 },
           ],
           fx: [
-            { at: 0, sheet: 'e_muxiaokuiaction', frames: [29, 30, 31], fps: 20, z: 55, blend: 'lighter', offX: 96 },
+            { at: 0, sheet: 'e_muxiaokuiaction', frames: [26, 27], fps: 14, z: 55, blend: 'source-over' },
+            { at: .08, sheet: 'e_muxiaokuiaction', frames: [29, 30, 31], fps: 16, z: 55, blend: 'lighter', offX: 96 },
             { at: .45, sheet: 'e_muxiaokuiaction', frames: [43], fps: 20, z: 55, blend: 'lighter', offX: 120 },
           ],
         },
@@ -198,8 +205,8 @@
           fx: [
             // 65~72 格是蓝剑气弧光，跟第二段判定一起刺出。
             { at: .12, sheet: 'e_muxiaokuiaction', frames: [65,66,67,68,69,70,71,72], fps: 10, z: 55, blend: 'lighter' },
-            // 73/74 格是蓝鸟守护神收尾；fps:4 单独播，snap:false。
-            { at: .32, sheet: 'e_muxiaokuiaction', frames: [73,74], fps: 4, z: 55, blend: 'lighter', snap: false },
+            // 73/74 格是蓝鸟守护神收尾；fps:4 单独播。
+            { at: .32, sheet: 'e_muxiaokuiaction', frames: [73,74], fps: 4, z: 55, blend: 'lighter' },
           ],
         },
       ],
@@ -328,7 +335,7 @@
           // 特效抽帧在 0.4 秒内播完：实体大剑 → 交叉剑气 → 白光柱收尾；判定 life 同步为 0.4 秒。
           fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian',
                  frames: [0,0,0, 104,109,114,119,124,126, 128,130,132],
-                 fps: 30, scale: 1.6, offX: 70, offY: -96, z: 55, blend: 'lighter', snap: false }],
+                 fps: 30, scale: 1.6, offX: 70, offY: -96, z: 55, blend: 'lighter' }],
           hits: [{ at: 0, dmg: 17, kb: 460, kbY: 90, arc: false, life: .4 }],
         },
         { // 反星刃（近身）：104~109 格角色挥剑；110 之后是收势站立，不用。
@@ -411,32 +418,32 @@
           hits: [{ at: .1, dmg: 34, kb: 700, kbY: 380, hitstop: 9, shake: 14, stun: .7, life: .5, arc: false }],
           sfx: [{ at: .1, key: 'dash', vol: .8 }],
         },
-        { // 裂骨：本体保持葬无地正常 0~8 帧；黑手按旧幽影的分层方式放在身前玩家位，五段挑飞压在前 .32s。
+        { // 裂骨：本体 0~8 帧；黑手等本体到前倾挥手帧（约 .4s）再从身前玩家位出现，五段挑飞跟黑手同起。
           id: 'pinch', label: '裂 骨', weight: 1,
           anim: { sheet: 'e_zangwudiaction', from: 0, to: 8, fps: 15 },
           hit: { w: 300, h: 280, ox: 150, oy: 165 },
-          dmg: 26, windup: .16, active: .5, recover: .5, cd: 1.25,
+          dmg: 26, windup: .01, active: .5, recover: .5, cd: 1.25,
           maxRange: 250, standRange: 210,
           hits: [
-            { at: 0, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .08, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .16, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .24, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .32, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .4, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .48, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .56, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .64, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .72, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
           ],
           fx: [
-            // 黑影 23~28 从横向黑影→张爪→逐步收拳，fps 按 .1s/帧折算；末尾只留一帧定格，跟着爆裂收尾。
-            { at: 0, sheet: 'e_zangwudiaction', frames: [23, 24, 25, 26, 27, 28, 28], fps: 8.5, scale: 3.2, offX: 210, offY: 96, z: -5, blend: 'source-over', follow: false, snap: false },
-            // 每次击飞各配一次爆裂，避免只有第一下有光。
-            { at: 0, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
-            { at: .08, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
-            { at: .16, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
-            { at: .24, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
-            { at: .32, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
+            // 本体到 f7/f8 的前倾挥手帧才放黑影；23~28 张爪→收拳，末尾定格一帧。
+            { at: .4, sheet: 'e_zangwudiaction', frames: [23, 24, 25, 26, 27, 28, 28], fps: 8.5, scale: 3.2, offX: 210, offY: 0, z: -5, blend: 'source-over', follow: false },
+            // 每次击飞各配一次爆裂，和判定同起。
+            { at: .4, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
+            { at: .48, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
+            { at: .56, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
+            { at: .64, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
+            { at: .72, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
           ],
           sfx: [
-            { at: 0, key: 'explode', vol: .5 }, { at: .08, key: 'explode', vol: .5 }, { at: .16, key: 'explode', vol: .5 },
-            { at: .24, key: 'explode', vol: .5 }, { at: .32, key: 'explode', vol: .5 },
+            { at: .4, key: 'explode', vol: .5 }, { at: .48, key: 'explode', vol: .5 }, { at: .56, key: 'explode', vol: .5 },
+            { at: .64, key: 'explode', vol: .5 }, { at: .72, key: 'explode', vol: .5 },
           ],
         },
       ],
@@ -777,8 +784,6 @@
          段内可写 arc:false 关掉，或给后面段写 arc:true 强制叠。
          不叠的段通常改用 fx 事件里显式指定的刀光（如三连斩后两段用 shangsword）。 */
     const hitDefs = atk.hits || [{}];
-    // 所有 fx 必须和某一段判定同时结算：先算出本招所有判定时刻，fx 再对齐到最近的判定。
-    const hitTimes = hitDefs.map(function (def) { return pick(def.at, atk.active * .35); });
     hitDefs.forEach(function (def, i) {
       events.push({
         // t / arc 属于「时序与结构」，编译期就算死（狂暴不会改它们）
@@ -814,15 +819,8 @@
       }
       // follow（默认 true）= 特效是否每帧按本体位置重算坐标（贴在身上跟着跑）
       //   false 则只在生成时算一次，钉在世界坐标不动
-      let t = def.at || 0;
-      // snap:false 用于长特效提前铺开、判定放在特效末尾的场景；默认仍然强制对齐判定。
-      if (hitTimes.length && def.snap !== false) {
-        let nearest = hitTimes[0];
-        for (let i = 1; i < hitTimes.length; i++) {
-          if (Math.abs(hitTimes[i] - t) < Math.abs(nearest - t)) nearest = hitTimes[i];
-        }
-        t = nearest;
-      }
+      // at 直接作为事件时间：配了就生效，不偷偷改成任何判定的时间。
+      const t = def.at === undefined ? 0 : def.at;
       events.push({
         kind: 'fx', t: t, sheet: def.sheet, frames: frames,
         fps: def.fps || 22, scale: def.scale, offX: def.offX || 0, offY: def.offY || 0,
