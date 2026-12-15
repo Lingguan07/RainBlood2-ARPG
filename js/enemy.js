@@ -425,8 +425,8 @@
             { at: .32, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
           ],
           fx: [
-            // 前五帧 24~28 与五段 hit 逐帧对齐；后面定格 28 延长黑影，覆盖击飞滞空。
-            { at: 0, sheet: 'e_zangwudiaction', frames: [24, 25, 26, 27, 28, 28, 28, 28, 28, 28, 28, 28], fps: 10.6, scale: 3.2, offX: 210, offY: 96, z: -5, blend: 'source-over', follow: false, snap: false },
+            // 黑影 23~28 从横向黑影→张爪→逐步收拳，fps 按 .1s/帧折算；末尾只留一帧定格，跟着爆裂收尾。
+            { at: 0, sheet: 'e_zangwudiaction', frames: [23, 24, 25, 26, 27, 28, 28], fps: 8.5, scale: 3.2, offX: 210, offY: 96, z: -5, blend: 'source-over', follow: false, snap: false },
             // 每次击飞各配一次爆裂，避免只有第一下有光。
             { at: 0, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
             { at: .08, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false, snap: false },
