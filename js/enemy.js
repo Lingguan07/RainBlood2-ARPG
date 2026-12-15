@@ -418,11 +418,11 @@
           hits: [{ at: .1, dmg: 34, kb: 700, kbY: 380, hitstop: 9, shake: 14, stun: .7, life: .5, arc: false }],
           sfx: [{ at: .1, key: 'dash', vol: .8 }],
         },
-        { // 裂骨：本体 0~8 帧；黑手等本体到前倾挥手帧（约 .4s）再从身前玩家位出现，五段挑飞跟黑手同起。
+        { // 裂骨：本体起手收手 0~17 在前摇走完；黑手 22~28 与点/环/爆裂 29~34 两组帧都搬成 fx 播；五段挑飞只向上、不水平击退。
           id: 'pinch', label: '裂 骨', weight: 1,
-          anim: { sheet: 'e_zangwudiaction', from: 0, to: 8, fps: 15 },
+          anim: { sheet: 'e_zangwudiaction', from: 0, to: 17, fps: 20 },
           hit: { w: 300, h: 280, ox: 150, oy: 165 },
-          dmg: 26, windup: .01, active: .5, recover: .5, cd: 1.25,
+          dmg: 26, windup: .86, active: .8, recover: .42, cd: 1.25,
           maxRange: 250, standRange: 210,
           hits: [
             { at: .4, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
@@ -432,14 +432,14 @@
             { at: .72, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
           ],
           fx: [
-            // 本体到 f7/f8 的前倾挥手帧才放黑影；23~28 张爪→收拳，末尾定格一帧。
-            { at: .4, sheet: 'e_zangwudiaction', frames: [23, 24, 25, 26, 27, 28, 28], fps: 8.5, scale: 3.2, offX: 210, offY: 0, z: -5, blend: 'source-over', follow: false },
-            // 每次击飞各配一次爆裂，和判定同起。
-            { at: .4, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
-            { at: .48, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
-            { at: .56, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
-            { at: .64, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
-            { at: .72, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 20, scale: 1.35, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
+            // 横向黑影斜掠：23 单独多停几帧，确保看得见
+            { at: 0, sheet: 'e_zangwudiaction', frames: [23, 23, 23, 23], fps: 11, scale: 3.2, offX: 210, offY: 0, z: -5, blend: 'source-over', follow: false },
+            // 黑手张爪→保持→收拳带白芒→拳头定格
+            { at: .36, sheet: 'e_zangwudiaction', frames: [24, 24, 24, 24, 25, 26, 27, 28, 28, 28, 28, 28, 28], fps: 11, scale: 3.2, offX: 210, offY: 0, z: -5, blend: 'source-over', follow: false },
+            // 点/环：张爪时出现在黑手旁边上方，放大用 source-over，黑色才看得见
+            { at: .4, sheet: 'e_zangwudiaction', frames: [29, 30], fps: 8, scale: 3, offX: 210, offY: -80, z: 0, blend: 'source-over', follow: false },
+            // 白光爆裂在点/环之后，lighter 发光
+            { at: .6, sheet: 'e_zangwudiaction', frames: [31, 32, 33, 34], fps: 16, scale: 1.7, offX: 210, offY: -120, z: 56, blend: 'lighter', follow: false },
           ],
           sfx: [
             { at: .4, key: 'explode', vol: .5 }, { at: .48, key: 'explode', vol: .5 }, { at: .56, key: 'explode', vol: .5 },
