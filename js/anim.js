@@ -34,8 +34,7 @@
       this.loop = !!opts.loop;
       this.pingpong = !!opts.pingpong;
       this.hold = opts.hold || 0;
-      this.baseFace = opts.baseFace === -1 ? -1 : 1;
-      this.forceBaseFace = opts.forceBaseFace; // 招式级朝向覆盖：undefined=按 FACE_LEFT 表自动判定
+      this.baseFace = opts.baseFace === -1 ? -1 : 1; // 素材基线朝向：-1=素材朝左，没传默认朝右
       this.offsetY = opts.offsetY || 0;   // 素材底部留白时的垂直校正（单位：源像素，向下为正）
       this.sheet = null;         // 延迟解析
     }

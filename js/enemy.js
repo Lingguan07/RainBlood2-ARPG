@@ -153,7 +153,7 @@
       shadow: 1.0,
     },
     muxiaokui: {
-      label: '木小魁', hp: 88, speed: 146, scale: 1.95, hurtH: 184,
+      label: '沐小葵', hp: 88, speed: 146, scale: 1.95, hurtH: 184,
       range: 196, dmg: 16, windup: .56, active: .13, recover: .46, cd: .5,
       body: 100, kbRes: .7, mpGain: 7,
       hit: { w: 210, h: 128, ox: 116, oy: 96 },
@@ -451,11 +451,13 @@
       shadow: 2.9, boss: true,
     },
     changhong: {
-      label: '长虹', hp: 130, speed: 188, scale: 2.0, hurtH: 186,
+      label: '长鸿', hp: 130, speed: 188, scale: 2.0, hurtH: 186,
       range: 224, dmg: 18, windup: .5, active: .13, recover: .42, cd: .5,
       body: 104, kbRes: .8, mpGain: 8,
       hit: { w: 200, h: 150, ox: 104, oy: 100 },
       sheets: { idle: 'changhong_idle', walk: 'changhong_walk', hurt: 'changhong_hurt', miss: 'changhong_miss' },
+      // 长鸿 idle/受击朝左、walk 朝右；action 表内朝向混杂由各招 anim.baseFace 单独指定
+      baseFace: { changhong_idle: -1, changhong_hurt: -1, changhong_miss: -1 },
       idleFps: 6, walkFps: 8, atkFps: 15,
       // 行走图前 8 格是空的；8~15 和 16~23 是左右镜像的两段。baseFace=1 时取朝右的 16~23。
       walkFrames: [16, 17, 18, 19, 20, 21, 22, 23],
@@ -527,11 +529,12 @@
       shadow: .95,
     },
     yancui: {
-      label: '烟翠', hp: 96, speed: 182, scale: 1.95, hurtH: 176,
+      label: '偃淬', hp: 96, speed: 182, scale: 1.95, hurtH: 176,
       range: 130, dmg: 16, windup: .46, active: .12, recover: .38, cd: .52,
       body: 98, kbRes: .9, mpGain: 6,
       hit: { w: 130, h: 138, ox: 66, oy: 90 },
       sheets: { idle: 'yancui_idle', walk: 'yancui_walk', hurt: 'yancui_atk', miss: 'yancui_miss' },
+      baseFace: { yancui_walk: -1 },
       idleFps: 6, walkFps: 9, atkFps: 14,
       // 行走图是 8 列 4 行，第一行和第四行是空的，只取中间两行。
       walkFrames: [8, 9, 10, 11, 12, 13, 14, 15],
@@ -721,6 +724,17 @@
   }
 
   /**
+   * 档案级素材基线朝向：T.baseFace 配数字则全档案统一；配对象则按图集 key 逐张指定。
+   * 没配、或对象里没列出该图集，一律按素材朝右（+1）。
+   */
+  function baseFaceOf(T, sheetKey) {
+    const baseFace = T.baseFace;
+    if (baseFace === undefined || baseFace === null) return 1;
+    if (typeof baseFace === 'number') return baseFace === -1 ? -1 : 1;
+    return baseFace[sheetKey] === -1 ? -1 : 1;
+  }
+
+  /**
    * 把档案编译成统一的招式表。
    * 没写 attacks 的敌人会由平铺字段（atkAnim/dmg/hit/windup...）合成出唯一一招，
    * 各字段的默认值也刻意与旧版一致（stance = range*.86、出手帧 = active*.35、kb = 260+dmg*8）。
@@ -819,7 +833,7 @@
       }
       // follow（默认 true）= 特效是否每帧按本体位置重算坐标（贴在身上跟着跑）
       //   false 则只在生成时算一次，钉在世界坐标不动
-      // at 直接作为事件时间：配了就生效，不偷偷改成任何判定的时间。
+      // at 直接作为事件时间，配了就生效。
       const t = def.at === undefined ? 0 : def.at;
       events.push({
         kind: 'fx', t: t, sheet: def.sheet, frames: frames,
@@ -908,36 +922,23 @@
 
     _buildClips() {
       const S = this.T.sheets;
-      // 档案级基线朝向：一张素材混排多角色/多朝向时（胖瘦组合瘦子朝左、胖子朝右），
-      // 由档案统一指定，避免 windup 固定取前两帧的瘦子、出手突然切成胖子还反向。
-      const fb = this.T.baseFace;
-      this.clip('idle', S.idle, this.T.idleFrames || [0, 1, 2, 3], this.T.idleFps, { loop: true, forceBaseFace: fb });
+      this.clip('idle', S.idle, this.T.idleFrames || [0, 1, 2, 3], this.T.idleFps,
+        { loop: true, baseFace: baseFaceOf(this.T, S.idle) });
       // 走路图默认按整张图的格数播；素材里夹了空行时，用 TYPES 里的 walkFrames 字段明确指定要播哪几格。
       const walkFrames = this.T.walkFrames || null;
-      this.clip('walk', S.walk || S.idle, walkFrames, this.T.walkFps || this.T.idleFps * .8, { loop: true, forceBaseFace: fb });
+      this.clip('walk', S.walk || S.idle, walkFrames, this.T.walkFps || this.T.idleFps * .8,
+        { loop: true, baseFace: baseFaceOf(this.T, S.walk || S.idle) });
       this._buildAtkClips();
-      this.clip('windup', S.idle, this.T.windupFrames || [0, 1, 0, 1], 9, { loop: true, forceBaseFace: fb });
+      this.clip('windup', S.idle, this.T.windupFrames || [0, 1, 0, 1], 9,
+        { loop: true, baseFace: baseFaceOf(this.T, S.idle) });
       // 受击（*_attackone.png）与硬直
       const hurtSheet = S.hurt || S.miss || S.idle;
-      this.clip('hurt', hurtSheet, [0, 1, 2, 3], 14, { loop: false });
-      this.clip('stagger', hurtSheet, [0, 1, 2, 3], 12, { loop: false });
-      // 素材基线朝向：多数朝右，但下面这些立绘/行走图本身朝左。
-      // 不区分会镜像反 → 逻辑往左走、画面朝右，看着就是倒着走。
-      const FACE_LEFT = new Set([
-        'paiying_idle', 'paiying_walk', 'biaoshi14_idle', 'biaoshi14_atk', 'biaoshi14_miss',
-        // 长虹 idle/受击朝左；action 表内朝向混杂，改由各招 anim.baseFace 单独指定
-        'changhong_idle', 'changhong_hurt', 'changhong_miss',
-        'yancui_walk',
-      ]);
-      for (const k in this.clips) {
-        const c = this.clips[k];
-        c.baseFace = c.forceBaseFace !== undefined ? c.forceBaseFace : (FACE_LEFT.has(c.key) ? -1 : 1);
-      }
+      this.clip('hurt', hurtSheet, [0, 1, 2, 3], 14, { loop: false, baseFace: baseFaceOf(this.T, hurtSheet) });
+      this.clip('stagger', hurtSheet, [0, 1, 2, 3], 12, { loop: false, baseFace: baseFaceOf(this.T, hurtSheet) });
     }
 
     /**
-     * 攻击动画：每招一条，优先使用 assets/fx 下的动作条（角色动作 + 挥击特效一体的序列）。
-     * 只取 anim.to 之前的角色动作帧作为敌人本体动画，其余特效帧留到命中瞬间叠加播放。
+     * 攻击动画：每招一条，用 anim.sheet 图集里的角色动作帧做本体动画。
      * @param speedMul 帧率倍率（BOSS 狂暴时加速）
      */
     _buildAtkClips(speedMul) {
@@ -951,33 +952,33 @@
       this.attacks.forEach((A, i) => {
         const anim = A.anim;
         const key = this._atkClipKey(i);
-        // ①【输入读取】取动作条表对象；anim.to 或 anim.frames 存在才算「动作条」
-        const sheet = anim && (anim.to !== undefined || (anim.frames && anim.frames.length))
-          ? RB.Assets.sheet(anim.sheet) : null;
+        // ①【输入读取】anim.to 或 anim.frames 存在才算「动作条」，加载 anim.sheet 图集
+        const sheet = anim && (anim.to !== undefined || (anim.frames && anim.frames.length)) ? RB.Assets.sheet(anim.sheet) : null;
 
         // ①a【输出】动作条缺失 → 回退到待机立绘（固定取前4帧）
         //   写 this.clips[key]（本体动画）、_atkFx[i]=null（无叠加特效）
         if (!sheet) {
-          this.clip(key, this.T.sheets.idle, [0, 1, 2, 3], this.T.atkFps * mul, { loop: false, hold: 1 });
+          this.clip(key, this.T.sheets.idle, [0, 1, 2, 3], this.T.atkFps * mul,
+            { loop: false, hold: 1, baseFace: baseFaceOf(this.T, this.T.sheets.idle) });
           this._atkFx[i] = null;
           return;
         }
 
-        // ②【输出·本体动画】把 [from..to] 区间展开成帧数组，注册成 clip
-        //   写 this.clips[key]，之后由 play(this._atkClip) 播放（hold:1 = 播完定格末帧）
-        // ②【输出·本体动画】anim.frames 可显式排帧序（先过渡再动作）；没写才按 from..to 展开。
+        // ②【输出·本体动画】anim.frames 显式排帧序（先过渡再动作），没写才按 from..to 展开；
+        //   展开成帧数组注册成 clip，由 play(this._atkClip) 播放（hold:1 = 播完定格末帧）
         const body = [];
         if (anim.frames && anim.frames.length) {
           for (let f of anim.frames) body.push(f);
         } else {
           const from = anim.from || 0;
           for (let f = from; f <= anim.to; f++) {
-            if (anim.skipFrames && anim.skipFrames.indexOf(f) >= 0) continue; // 跳过空帧/倒立帧
+            if (anim.skipFrames && anim.skipFrames.indexOf(f) >= 0) continue; // 跳过 skipFrames 列出的帧
             body.push(f);
           }
         }
         this.clip(key, anim.sheet, body, anim.fps * mul, {
-          loop: false, hold: 1, offsetY: anim.offsetY || 0, forceBaseFace: anim.baseFace,
+          loop: false, hold: 1, offsetY: anim.offsetY || 0,
+          baseFace: anim.baseFace !== undefined ? (anim.baseFace === -1 ? -1 : 1) : baseFaceOf(this.T, anim.sheet),
         });
 
         // ③【输出·特效帧】同表后半段的纯刀光/特效，命中瞬间单独叠加。没配 fxFrom 就标 null 并收工。
