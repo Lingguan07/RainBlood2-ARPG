@@ -125,9 +125,9 @@
     if (r >= rows) return;
     // 源格按素材实际宽高取：少数表不是整 192（如 shanggongji 宽 195.6），
     // 用固定 F 裁切会逐帧错位，把相邻帧边缘带进来形成方块。目标仍按 F 缩放，保持原有尺寸。
-    const sw = img.width / cols, sh = img.height / rows;
-    const sx = col * sw, sy = r * sh;
-    const w = F * scale, h = F * scale;
+    const sw = img.width / cols, sh = img.height / rows; // sw=源图每格实际宽，sh=源图每格实际高
+    const sx = col * sw, sy = r * sh;                   // sx=当前帧源图裁切起点x，sy=起点y
+    const w = F * scale, h = F * scale;                 // w=目标绘制宽，h=目标绘制高
     ctx.save();
     if (opt && opt.alpha !== undefined) ctx.globalAlpha *= opt.alpha;
     if (opt && opt.tint) ctx.filter = opt.tint;

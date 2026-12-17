@@ -7,11 +7,10 @@
 
   const Assets = RB.Assets = {
     manifest: null,
-    images: {},          // key -> HTMLImageElement
+    images: {},          // internalImageKey -> HTMLImageElement
     TOTAL: 0,
     loaded: 0,
     ready: false,
-    _bySrc: {},          // src -> key   (去重：同一文件可能被多个 key 引用)
 
     /** 读取 manifest */
     async init() {
@@ -20,50 +19,54 @@
       this.frame = this.manifest.frame || 192;
     },
 
-    /** 收集所有资源路径。keys 是共用同一 src 的所有 key（同一张图只解码一次） */
+    /** 收集所有资源路径。manifestRefs 是共用同一 src 的 manifest 条目（同一张图只解码一次） */
     _collect() {
-      const m = this.manifest, map = new Map();
-      for (const g of ['chara', 'fx', 'bg', 'ui']) {
-        for (const k in m[g]) {
-          const src = m[g][k].src;
-          let item = map.get(src);
-          if (!item) { item = { keys: [], group: g, info: m[g][k] }; map.set(src, item); }
-          item.keys.push({ key: k, group: g });
+      const manifest = this.manifest;
+      const assetMap = new Map(); // key 是 src，value 是该图片对应的 assetEntry
+      for (const groupName of ['chara', 'fx', 'bg', 'ui']) {
+        for (const manifestKey in manifest[groupName]) {
+          const assetInfo = manifest[groupName][manifestKey];
+          const src = assetInfo.src; // 图片文件路径，例如 assets/chara/soulbattler.png
+          let assetEntry = assetMap.get(src);
+          if (!assetEntry) {
+            assetEntry = { src, manifestRefs: [] };
+            assetMap.set(src, assetEntry);
+          }
+          // manifestRefs 存所有共用该图片的 manifest 条目：manifestKey 是资源别名，groupName 是分组名
+          assetEntry.manifestRefs.push({ manifestKey, groupName });
         }
       }
-      return Array.from(map.values());
+      return Array.from(assetMap.values());
     },
 
-    /** 加载全部，onProgress(done,total,key) */
+    /** 加载全部，onProgress(done,total,manifestKey) */
     load(onProgress) {
-      const list = this._collect();
-      this.TOTAL = list.length;
+      const assetEntries = this._collect();
+      this.TOTAL = assetEntries.length;
       this.loaded = 0;
-      return Promise.all(list.map(item => new Promise(resolve => {
+      return Promise.all(assetEntries.map(assetEntry => new Promise(resolve => {
         const img = new Image();
-        img.onload = () => { this._done(item, img, onProgress, resolve); };
+        img.onload = () => { this._done(assetEntry, img, onProgress, resolve); };
         img.onerror = () => {
-          console.warn('[asset fail]', item.keys[0].key, item.info.src);
-          this._done(item, null, onProgress, resolve);
+          console.warn('[asset fail]', assetEntry.manifestRefs[0].manifestKey, assetEntry.src);
+          this._done(assetEntry, null, onProgress, resolve);
         };
-        img.src = item.info.src;
+        img.src = assetEntry.src;
       })));
     },
 
-    _done(item, img, onProgress, resolve) {
+    _done(assetEntry, img, onProgress, resolve) {
       if (img) {
-        for (const ref of item.keys) {
-          const key = ref.group === 'chara' ? 'c_' + ref.key
-                    : ref.group === 'fx' ? 'f_' + ref.key
-                    : ref.group === 'ui' ? 'u_' + ref.key
-                    : 'b_' + ref.key;
-          this.images[key] = img;
+        for (const manifestRef of assetEntry.manifestRefs) {
+          const internalImageKey = manifestRef.groupName === 'chara' ? 'c_' + manifestRef.manifestKey
+                    : manifestRef.groupName === 'fx' ? 'f_' + manifestRef.manifestKey
+                    : manifestRef.groupName === 'ui' ? 'u_' + manifestRef.manifestKey
+                    : 'b_' + manifestRef.manifestKey;
+          this.images[internalImageKey] = img;
         }
-        this._bySrc[item.info.src] = this.images['f_' + item.keys[0].key] ||
-          this.images['c_' + item.keys[0].key] || this.images['b_' + item.keys[0].key] || this.images['u_' + item.keys[0].key];
       }
       this.loaded++;
-      if (onProgress) onProgress(this.loaded, this.TOTAL, item.keys[0].key);
+      if (onProgress) onProgress(this.loaded, this.TOTAL, assetEntry.manifestRefs[0].manifestKey);
       resolve();
     },
 
@@ -80,26 +83,26 @@
     },
 
     /** 取精灵表元信息（chara 或 fx） */
-    meta(key) {
-      const m = this.manifest;
-      if (!m) return null;
-      return (m.chara && m.chara[key]) || (m.fx && m.fx[key]) || null;
+    meta(assetKey) {
+      const manifest = this.manifest;
+      if (!manifest) return null;
+      return (manifest.chara && manifest.chara[assetKey]) || (manifest.fx && manifest.fx[assetKey]) || null;
     },
 
     /** 快捷：拿 chara/fx 的图 + 元信息 */
-    sheet(key) {
-      const meta = this.meta(key);
+    sheet(assetKey) {
+      const meta = this.meta(assetKey);
       if (!meta) return null;
-      const img = this.images['c_' + key] || this.images['f_' + key];
+      const img = this.images['c_' + assetKey] || this.images['f_' + assetKey];
       if (!img) return null;
       return { img, cols: meta.cols, rows: meta.rows, w: meta.w, h: meta.h };
     },
 
-    bg(key) {
-      return this.images['b_' + key] || null;
+    bg(assetKey) {
+      return this.images['b_' + assetKey] || null;
     },
-    ui(key) {
-      return this.images['u_' + key] || null;
+    ui(assetKey) {
+      return this.images['u_' + assetKey] || null;
     },
   };
 
