@@ -283,7 +283,7 @@
       ctx.fillRect(0, 0, W, H);
 
       for (const L of this.data.layers) {
-        const img = RB.Assets.bg(L.img);
+        const img = RB.Assets.img(L.img);
         if (!img) continue;
         const s = (H * L.hs) / img.height;
         const w = img.width * s, h = img.height * s;

@@ -370,7 +370,7 @@
       hit: { w: 184, h: 170, ox: 92, oy: 116 },
       sheets: { idle: 'zuoshang_idle', walk: 'zuoshang_walk', hurt: 'zuoshang_atk', miss: 'zuoshang_miss' },
       idleFps: 5, walkFps: 5.6, atkFps: 14,
-      // 普攻只用 shanggongji 前 5 格拔刀起手；5~34 格金色斩击特效不加。
+      // 普攻只用 shanggongji 前 5 格拔刀起手；5~34 格金色斩击特效会超框所以不加
       attacks: [
         {
           id: 'swiftDraw',
@@ -1089,7 +1089,7 @@
             // 影子步
             if (this.T.dash && Math.random() < .012) {
               this.vx = dirToP * spd * 2.1;
-              Fx.ghost('c_' + T.sheets.idle, 0, this.x, this.y, this.scale, this.spriteFlip, .26, .7);
+              Fx.ghost(T.sheets.idle, 0, this.x, this.y, this.scale, this.spriteFlip, .26, .7);
             }
           } else {
             // 已进入射程：刹住脚步，随机侧移绕圈，犹豫 .12s 再起手（避免刚停下就挥刀）

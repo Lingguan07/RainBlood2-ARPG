@@ -72,7 +72,7 @@
       const bw = 372, bh = 17;
 
       // 头像
-      const head = RB.Assets.ui('head_hero');
+      const head = RB.Assets.img('head_hero');
       const hr = 38;
       ctx.save();
       ctx.globalAlpha = .95;
