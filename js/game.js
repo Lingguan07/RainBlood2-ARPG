@@ -13,6 +13,7 @@
     level: null,
     player: null,
     enemies: [],
+    projectiles: [],
     cam: { x: 0, y: 0, shakeAt: 0, t: 0 },
     stats: null,
     loop: null,
@@ -184,6 +185,7 @@
       if (!this.level || !RB.CHAPTERS.length) return;
       i = U.clamp(i | 0, 0, RB.CHAPTERS.length - 1);
       this.enemies.length = 0;
+      this.projectiles.length = 0;
       Fx.clear();
       Fx.screenFlash(.42, '#e8e4da');
       Snd.play('sting', { vol: 1 });
@@ -210,6 +212,7 @@
       this.el.over.classList.add('hidden');
       Fx.clear();
       this.enemies = [];
+      this.projectiles = [];
       this.level = new RB.Level();
       this.player = new RB.Player(300);
       this.player.invuln = 1.4;
@@ -354,6 +357,7 @@
       const w = this.world = {
         player: this.player,
         enemies: this.enemies,
+        projectiles: this.projectiles,
         bounds: this.level.bounds,
         nearestEnemy: (x, maxD) => this._nearest(x, maxD),
       };
@@ -371,6 +375,29 @@
           target.receiveHit(atk);
         });
         if (e.remove) this.enemies.splice(i, 1);
+      }
+
+      // 投射物：每帧只朝玩家判定；发射者被打断/死亡/移除时一并清掉它的剑
+      for (let i = this.projectiles.length - 1; i >= 0; i--) {
+        const pr = this.projectiles[i];
+        const owner = pr.owner;
+        if (pr.remove || !owner || owner.remove || owner.dead) {
+          pr.kill();
+          if (owner) owner._activeProjectile = null;
+          this.projectiles.splice(i, 1);
+          continue;
+        }
+        pr.update(worldDt, w);
+        pr.updatePlayerHits(worldDt, this.player, (atk, target) => {
+          target.receiveHit(atk);
+          pr.fireHitFx(target);       // 剑光爆在 soul（命中点）旁边，不留在星芒身边
+          pr.onLanded();
+        });
+        if (pr.remove) {
+          pr.kill();
+          if (owner) owner._activeProjectile = null;
+          this.projectiles.splice(i, 1);
+        }
       }
 
       // 关卡
@@ -533,6 +560,7 @@
       // 实体（按脚底 y 排序 → 近大远小的遮挡关系）
       const ents = [];
       for (const e of this.enemies) if (!e.remove) ents.push(e);
+      for (const pr of this.projectiles) if (!pr.remove) ents.push(pr);
       ents.push(this.player);
       ents.sort((a, b) => (a.y - b.y) || (a.x - b.x));
       for (const e of ents) {

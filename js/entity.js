@@ -345,7 +345,222 @@
     }
   }
 
+  /**
+   * 投射物：会飞、会打、会回来的独立实体。继承 Entity 复用 clip/anim/drawSprite/makeHit/updateHits。
+   * 不放进 world.enemies，只由 world.projectiles 驱动；team=1，每帧只对玩家判定。
+   * 生命周期：out 去程判定 → back 折返纯归位 → catch 归位衔接 → remove。
+   */
+  class Projectile extends Entity {
+    constructor(o) {
+      o = o || {};
+      super({ x: o.x, y: o.y, face: o.face || 1, scale: o.scale || CFG.SCALE, team: 1 });
+      this.applyGravity = false;
+      this.owner = o.owner;                 // 发射它的敌人：背刺/击退/击杀归属沿用
+      this.dir = o.dir || 1;                // 锁定飞行方向，不追踪
+      this.speed = o.speed || 600;
+      this.maxDist = o.maxDist || 480;
+      this.returnSpeed = o.returnSpeed || this.speed * 1.6;
+      this.life = o.life || 2;
+      this.returnOffX = o.returnOffX || 0;  // 归位点相对 owner 的水平偏移
+      this.returnOffY = o.returnOffY || 0;
+      this.catchTime = o.catchTime || .12;  // 归位衔接停顿
+      this.pierce = !!o.pierce;
+      this.returnHit = !!o.returnHit;       // 返程是否判定，默认关
+      this.mirrorBack = !!o.mirrorBack;     // 返程水平镜像（剑尖转朝本体）
+      this.returnSpent = false;
+      this.sheet = o.sheet;
+      this.baseFace = o.baseFace || 1;
+      this.catchFrames = o.catchFrames || null;  // 归位衔接切竖剑帧立定（对齐 walk 自带剑）
+      this.catchFps = o.catchFps || 10;
+      this.hitFx = o.hitFx || null;        // 命中 soul 处爆发的剑光特效组
+      this.trailFx = o.trailFx || null;    // 跟随飞剑飞行的剑气特效组
+      this.trailStartDist = o.trailStartDist || 0;  // 飞出该距离后才铺拖尾，避免剑刚出生剑光糊在星芒身边
+      this._trailList = [];
+      this._trailStarted = false;
+      // 本体动画协同：飞行期循环播御剑手势（手持续动），归位后播收势（剑竖回身前）再交还 idle
+      this._flyAnim = o.ownerFly || null;    // {sheet, frames, fps}
+      this._catchAnim = o.ownerCatch || null;
+      this._flyStarted = false;
+      this.hitCfg = o.hit || null;
+      this.hitParams = o.hitParams || {};
+      this.hasHit = false;
+      this.phase = 'out';
+      this.t = 0;
+      this.startX = this.x;
+      this.catchT = 0;
+      this.blend = o.blend || 'source-over';
+      this.z = o.z === undefined ? 54 : o.z;
+      // 飞剑本体动画：不带剑的角色帧由 owner 播，剑由这枚投射物单独表现
+      this.clip('fly', o.sheet, o.frames || [0], o.fps || 12, { loop: true, baseFace: o.baseFace });
+      this.play('fly');
+      // 本体动画接管：起手帧由 owner 的攻击 clip 播完，飞剑出手后由本投射物驱动手势循环
+      if (this.owner && this._flyAnim) this._startOwnerFly();
+    }
+
+    /** 飞剑出手后，本体切到循环御剑手势（手持续动，不再定格残影手） */
+    _startOwnerFly() {
+      if (this._flyStarted || !this.owner || !this._flyAnim) return;
+      this._flyStarted = true;
+      const a = this._flyAnim;
+      const base = (this.owner.anim.clip && this.owner.anim.clip.baseFace) || 1;
+      this.owner.clip('projFly', a.sheet, a.frames, a.fps || 14, { loop: true, baseFace: base });
+      this.owner.play('projFly', true);
+    }
+
+    /** 归位衔接：本体切到收势帧（剑竖回身前），播完再交还 idle，避免残影手瞬间切正常 */
+    _startOwnerCatch() {
+      if (!this.owner || !this._catchAnim) return;
+      const a = this._catchAnim;
+      const base = (this.owner.anim.clip && this.owner.anim.clip.baseFace) || 1;
+      this.owner.clip('projCatch', a.sheet, a.frames, a.fps || 12, { loop: false, hold: 1, baseFace: base });
+      this.owner.play('projCatch', true);
+    }
+
+    /** 飞出指定距离后才创建拖尾：剑刚出生时星芒身边干净，飞出去才铺剑气 */
+    _ensureTrail() {
+      if (this._trailStarted || !this.trailFx) return;
+      const traveled = Math.abs(this.x - this.startX);
+      if (traveled < this.trailStartDist) return;
+      this._trailStarted = true;
+      const Fx = RB.Fx;
+      this.trailFx.forEach((f) => {
+        const fx = new RB.SpriteFx(f.sheet, this.x, this.y, {
+          frames: f.frames, fps: f.fps, scale: f.scale,
+          blend: f.blend || 'lighter', z: f.z === undefined ? 53 : f.z,
+          loop: true, flip: this.dir,
+          follow: this, offX: f.offX || 0, offY: f.offY === undefined ? -96 : f.offY,
+        });
+        Fx.add(fx);
+        this._trailList.push(fx);
+      });
+    }
+
+    /** 命中 soul 时在玩家位置爆发剑光（不跟随，钉在命中点） */
+    fireHitFx(target) {
+      if (!this.hitFx || !target) return;
+      const Fx = RB.Fx;
+      // 去程朝 soul、返程朝本体，剑光方向跟着这一程的飞行方向
+      const flip = this.phase === 'back' ? -this.dir : this.dir;
+      this.hitFx.forEach((f) => {
+        Fx.add(new RB.SpriteFx(f.sheet,
+          target.x + (f.offX || 0) * flip,
+          target.y + (f.offY === undefined ? -96 : f.offY), {
+            frames: f.frames, fps: f.fps, scale: f.scale,
+            blend: f.blend || 'lighter', z: f.z === undefined ? 56 : f.z,
+            flip: flip * (f.baseFace === -1 ? -1 : 1), alpha: f.alpha, fadeOut: f.fadeOut,
+          }));
+      });
+    }
+
+    /** 返程时可选水平镜像：让剑尖掉头朝向本体，配合回旋/归位观感 */
+    get spriteFlip() {
+      const base = (this.anim.clip && this.anim.clip.baseFace) || 1;
+      const f = this.face * base;
+      return (this.mirrorBack && this.phase === 'back') ? -f : f;
+    }
+
+    /** 去程判定框：贴合飞剑，owner 指向发射者 */
+    spawnHit() {
+      const h = this.hitCfg;
+      if (!h) return;
+      const atk = this.makeHit({
+        w: h.w, h: h.h, ox: h.ox || 0, oy: h.oy || 0,
+        dmg: this.hitParams.dmg, kb: this.hitParams.kb || 0, kbY: this.hitParams.kbY || 0,
+        hitstop: this.hitParams.hitstop, shake: this.hitParams.shake,
+        stun: this.hitParams.stun, life: this.life,
+        pierce: this.pierce, type: this.hitParams.type || 'enemy',
+      });
+      atk.owner = this.owner;   // 背刺/击退/击杀归属回到发射者
+    }
+
+    /** 命中玩家：非穿透则立刻折返 */
+    onLanded() {
+      this.hasHit = true;
+      if (!this.pierce) this.turnBack();
+    }
+
+    turnBack() {
+      if (this.phase !== 'out') return;
+      this.phase = 'back';
+      this.activeHits.length = 0;   // 去程判定清掉
+      if (this.returnHit && !this.returnSpent) {   // 返程判定开关：飞回时重新出一次判定框
+        this.returnSpent = true;
+        this.spawnHit();
+      }
+    }
+
+    update(dt, world) {
+      if (this.remove) return;
+      this.baseUpdate(dt);
+      this.t += dt;
+      if (this.phase === 'out') {
+        this.x += this.dir * this.speed * dt;
+        this._ensureTrail();   // 飞出 trailStartDist 后才铺剑气，刚出手时星芒身边干净
+        const traveled = Math.abs(this.x - this.startX);
+        if (traveled >= this.maxDist || this.t >= this.life) this.turnBack();
+      } else if (this.phase === 'back') {
+        // 飞回 owner 的归位点：锁定方向朝目标，返程更快
+        const tx = this.owner ? this.owner.x + this.returnOffX * this.dir : this.startX;
+        const ty = this.owner ? this.owner.y + this.returnOffY : this.startY || this.y;
+        const dx = tx - this.x;
+        const dy = ty - this.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const step = this.returnSpeed * dt;
+        if (step >= dist) {
+          this.x = tx; this.y = ty;
+          this.phase = 'catch'; this.catchT = 0;
+          // 归位衔接：飞剑切到竖直立剑帧立定（对齐 walk 自带剑）
+          if (this.catchFrames && this.catchFrames.length) {
+            this.clip('catch', this.sheet, this.catchFrames, this.catchFps, { loop: true, baseFace: this.baseFace });
+            this.play('catch', true);
+          }
+        } else {
+          this.x += dx / dist * step;
+          this.y += dy / dist * step;
+        }
+      } else if (this.phase === 'catch') {
+        this.catchT += dt;
+        if (this.catchT >= this.catchTime) {
+          // 飞剑立定结束：本体切到「剑竖回身前」收势帧接手，随后飞剑销毁；
+          // 收势锁保证这段动画播完才回 idle，避免残影手瞬间切正常。
+          this._startOwnerCatch();
+          if (this.owner) this.owner._projRecoverT = this._catchAnim ? (this._catchAnim.frames.length / (this._catchAnim.fps || 12)) : 0;
+          this.remove = true;
+        }
+      }
+      // 出界清理
+      if (world && world.bounds && (this.x < world.bounds[0] - 200 || this.x > world.bounds[1] + 200)) {
+        this.remove = true;
+      }
+      // 飞剑销毁时，跟随它的拖尾特效一并结束，避免残留
+      if (this.remove) this.kill();
+    }
+
+    /** 强制销毁：清掉跟随飞剑的拖尾特效 */
+    kill() {
+      this.remove = true;
+      if (this._trailList.length) this._trailList.forEach((fx) => { fx.dead = true; });
+    }
+
+    /** 只对玩家判定：去程判定；返程判定只在 returnHit 开启时生效 */
+    updatePlayerHits(dt, player, onHitCb) {
+      if (this.phase !== 'out' && !(this.phase === 'back' && this.returnHit)) return;
+      this.updateHits(dt, [player], onHitCb);
+    }
+
+    draw(ctx) {
+      // drawSprite 不应用 blend；这里开一层混合绘制飞剑
+      const s = RB.Assets.sheet(this.anim.clip ? this.anim.clip.key : null);
+      if (!s) return;
+      ctx.save();
+      if (this.blend !== 'source-over') ctx.globalCompositeOperation = this.blend;
+      this.drawSprite(ctx, s, this.anim.frameIndex);
+      ctx.restore();
+    }
+  }
+
   RB.Entity = Entity;
+  RB.Projectile = Projectile;
   RB.CFG = CFG;
 
 })(window.RB);

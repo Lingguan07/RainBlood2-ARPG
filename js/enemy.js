@@ -310,43 +310,111 @@
       shadow: .9,
     },
     xingmang: {
-      label: '星芒', hp: 96, speed: 232, scale: 1.98, hurtH: 190,
+      label: '星芒', hp: 96, speed: 190, scale: 1.98, hurtH: 190,
       range: 146, dmg: 16, windup: .38, active: .1, recover: .32, cd: .34,
       body: 98, kbRes: .92, mpGain: 7,
       hit: { w: 156, h: 148, ox: 78, oy: 100 },
       sheets: { idle: 'xingmang_idle', walk: 'xingmang_walk', hurt: 'xingmang_atk', miss: 'xingmang_miss' },
-      idleFps: 6.6, walkFps: 8.3, atkFps: 18,
-      // 星芒是站在原地操纵面前的剑，素材拆两张表：
-      //   fanxing-ren = 角色动作（举剑、挥手、收势）；fangxing-jian = 纯飞剑特效，画面上没有角色。
-      // 飞剑特效另外用 fx 画在身前，不混进角色动作。
+      // walkFps=33：引擎 anim.speed=clamp(vx/170,...) 使每动画帧位移恒=170/walkFps，与移动速度无关。
+      // 星芒 walk 图 8帧对应一个迈步，脚摆动约20.5源px×scale1.98≈40.6px屏幕步幅，每帧约5px；
+      // walkFps=33 对应每帧位移≈5px，身体平移与脚的迈步节奏一致。
+      // speed=190 为本体移动速度，动画步频随 anim.speed 自适应同步。
+      idleFps: 6.6, walkFps: 33, atkFps: 18,
+      // 星芒站在原地操纵剑，素材拆两张表：
+      //   fanxing-ren = 角色动作（举剑、挥手、收势）；fangxing-jian = 纯飞剑特效（只有剑）。
+      // 飞剑用独立投射物播放。
       attacks: [
-        { // 普攻：104~119 格是「举刃→劈下→收势」一段完整挥击；不叠飞剑特效。
+        { // 普攻·御剑直刺：站远处御剑平飞，飞剑用纯飞剑表带尾焰连续帧，
+          // 去程命中即折返、返程纯归位，归位切竖剑帧对齐 walk 剑位后交还本体。
           id: 'slash', weight: 4,
-          anim: { sheet: 'e_xingmang-fanxing-ren', from: 104, to: 119, fps: 20 },
-          dmg: 16, windup: .38, active: .1, recover: .32, cd: .34,
-          maxRange: 146, standRange: 126,
+          anim: { sheet: 'e_xingmang-fanxing-ren', frames: [0, 6, 12, 14, 40, 48, 56, 59], fps: 14 },
+          dmg: 16, windup: .28, active: .12, recover: .26, cd: .34,
+          minRange: 90, maxRange: 420, standRange: 420,
+          projectile: {
+            // 飞剑帧 [0,0,1]：#0 饱满水平粗剑气(宽120/面积1566)占2/3，#1 细长(宽97/面积480)，飞行期剑气饱满。
+            // scale 2.2 让飞剑本体醒目，判定框不变。
+            at: 0, sheet: 'e_xingmang-fangxing-jian', frames: [0,0,1], fps: 20,
+            scale: 2.2, baseFace: 1, blend: 'source-over', z: 55,
+            offX: 62, offY: 112,
+            speed: 780, maxDist: 340, life: 1.0, returnSpeed: 1000,
+            returnOffX: 62, returnOffY: 59, catchTime: .12,
+            // 归位帧 #55 细长立剑：内容居中(cx≈99)与 walk 剑(cx≈100)对齐；
+            // 剑尖在帧内 y≈149，returnOffY=59 时剑尖悬脚底上方约26px，对齐 walk 剑位。
+            catchFrames: [55], catchFps: 10,
+            mirrorBack: true,   // 返程剑尖转朝本体
+            // 飞行期本体循环御剑手势（手持续动），归位后切收势帧播完回 idle。
+            trailStartDist: 70,   // 拖尾起始距离
+            ownerFly:  { sheet: 'e_xingmang-fanxing-ren', frames: [60,64,68,72,76,80,84,88], fps: 15 },
+            ownerCatch:{ sheet: 'e_xingmang-fanxing-ren', frames: [110,112,114,116,118,119], fps: 12 },
+            // 判定框 w:24，剑尖贴近玩家才命中。
+            hit: { w: 24, h: 56, ox: 0, oy: 186 },
+            dmg: 16, kb: 420, kbY: 70, hitstop: 5, shake: 5, stun: .42,
+            // 命中特效用月牙弧刃帧 [25,51,60,64]，爆在飞剑命中点。
+            // offX:26 贴合飞剑命中位置；SpriteFx 从锚点向上画 192*scale，offY:42 使弧刃内容中心落在玩家身体(脚底-93)。
+            hitFx: [
+              { sheet: 'e_xingmang-fangxing-jian', frames: [25,51,60,64], fps: 18, scale: 1.2, offX: 26, offY: 42, z: 56, fadeOut: .12 },
+            ],
+          },
         },
-        { // 万剑归宗：先在站姿第 0 格停住做前摇，判定那一下再播 15~24 格御剑挥手。
+        {           // 万剑归宗：站远处御剑，本体起手举剑、出手后切手势收势，
+          // 一枚飞剑投射物做判定，命中时在 soul 处炸一组连续特效。
           id: 'swordFlurry', label: '御 剑 · 万 剑 归 宗', weight: 2,
-          anim: { sheet: 'e_xingmang-fanxing-ren', frames: [0,0,0,0,0,0, 15,16,17,18,19,20,21,22,23,24], fps: 13 },
+          anim: { sheet: 'e_xingmang-fanxing-ren', frames: [0, 5, 10, 14, 14, 40, 44, 48, 52, 56, 59], fps: 12 },
           dmg: 17, windup: .42, active: .14, recover: .32, cd: 1.1,
-          minRange: 90, maxRange: 340, standRange: 250,
-          hit: { w: 230, h: 200, ox: 165, oy: 96 },
-          // 特效抽帧在 0.4 秒内播完：实体大剑 → 交叉剑气 → 白光柱收尾；判定 life 同步为 0.4 秒。
-          fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian',
-                 frames: [0,0,0, 104,109,114,119,124,126, 128,130,132],
-                 fps: 30, scale: 1.6, offX: 70, offY: -96, z: 55, blend: 'lighter' }],
-          hits: [{ at: 0, dmg: 17, kb: 460, kbY: 90, arc: false, life: .4 }],
+          minRange: 90, maxRange: 480, standRange: 480,
+          // 一枚带尾焰飞剑投射物：直线飞出只对玩家判定，命中即折返、返程纯归位且更快。
+          // 飞剑本体播水平带尾焰 [0,0,1]（#0 饱满粗剑气占2/3、#1 细长），scale 2.2 让本体醒目(判定框不变)。
+          projectile: {
+            at: 0, sheet: 'e_xingmang-fangxing-jian', frames: [0,0,1], fps: 20,
+            scale: 2.2, baseFace: 1, blend: 'source-over', z: 55,
+            offX: 62, offY: 112,
+            speed: 620, maxDist: 440, life: 1.4, returnSpeed: 860,
+            returnOffX: 62, returnOffY: 59, catchTime: .12,
+            // 归位用 #55 细长立剑：内容居中对齐 walk，returnOffY=59 剑尖悬脚底上方约26px。
+            catchFrames: [55], catchFps: 10,
+            mirrorBack: true,   // 返程剑尖转朝本体
+            // 飞行期本体循环画环手势，归位切剑竖回身前收势。
+            trailStartDist: 80,   // 拖尾起始距离
+            ownerFly:  { sheet: 'e_xingmang-fanxing-ren', frames: [80,84,88,92,96,100,104], fps: 15 },
+            ownerCatch:{ sheet: 'e_xingmang-fanxing-ren', frames: [110,112,114,116,118,119], fps: 12 },
+            hit: { w: 100, h: 56, ox: 0, oy: 186 },
+            dmg: 17, kb: 460, kbY: 90, hitstop: 4, shake: 5, stun: .42,
+            // 命中特效钉在 soul 处爆发：一组连续帧按序播「剑阵收拢 → 光柱 → 碎芒散尽」。
+            // offX:30 让爆点贴近飞剑命中处，offY:30 使特效落在玩家身体中上部，scale 1.4 保持爆散清晰。
+            hitFx: [
+              { sheet: 'e_xingmang-fangxing-jian', frames: [104,109,119,124, 127,128,129, 130,131,132], fps: 20, scale: 1.4, offX: 30, offY: 30, z: 57, fadeOut: .15 },
+            ],
+          },
         },
-        { // 反星刃（近身）：104~109 格角色挥剑；110 之后是收势站立，不用。
-          // 飞剑表 51~63 格是弧形剑气，这里取 51~56 六格，与角色动作同起同收。
+        { // 反星刃·回旋：一枚旋转细剑远程飞出，去程斩一次、折返镜像掉头再斩一次（回旋双段），
+          // 归位切竖剑帧对齐 walk 剑位后交还本体；命中时在 soul 处炸开弧刃剑光。
           id: 'fanXing', label: '反 星 刃', weight: 2,
-          anim: { sheet: 'e_xingmang-fanxing-ren', from: 104, to: 109, fps: 16 },
-          dmg: 16, windup: .38, active: .12, recover: .32, cd: .6,
-          maxRange: 146, standRange: 126,
-          hit: { w: 156, h: 148, ox: 78, oy: 100 },
-          fx: [{ at: 0, sheet: 'e_xingmang-fangxing-jian', frames: [51, 52, 53, 54, 55, 56], fps: 16, scale: 1.0, offX: 62, offY: -84, z: 55, blend: 'lighter' }],
-          hits: [{ at: 0, dmg: 16, kb: 420, kbY: 70, hitstop: 7, shake: 8, arc: false }],
+          // 起手帧用 #14 举剑重复顶住，飞剑发射后由御剑手势接管。
+          anim: { sheet: 'e_xingmang-fanxing-ren', frames: [0, 6, 12, 14, 14, 14], fps: 12 },
+          dmg: 16, windup: .36, active: .14, recover: .3, cd: .6,
+          minRange: 90, maxRange: 440, standRange: 440,
+          projectile: {
+            // 飞剑帧用旋转段 #16~#20 往返播放：内容居中(cx 94~106)、单向翻转，首尾 cy 一致，循环流畅。
+            at: 0, sheet: 'e_xingmang-fangxing-jian', frames: [16,17,18,19,20,19,18,17,16], fps: 20,
+            scale: 1.98, baseFace: 1, blend: 'source-over', z: 55,
+            offX: 62, offY: 112,
+            speed: 560, maxDist: 340, life: 1.5, returnSpeed: 780,
+            returnOffX: 62, returnOffY: 59, catchTime: .12,
+            // 归位用 #55 细长立剑：内容居中对齐 walk，returnOffY=59 剑尖悬脚底上方约26px。
+            // pierce 命中后飞满 maxDist(340) 才折返，双段保留。
+            catchFrames: [55], catchFps: 10,
+            // 飞行期本体循环画环手势（呼应回旋），归位切剑竖回身前收势。
+            trailStartDist: 70,   // 拖尾起始距离
+            ownerFly:  { sheet: 'e_xingmang-fanxing-ren', frames: [80,82,84,86,88,90,92,94], fps: 16 },
+            ownerCatch:{ sheet: 'e_xingmang-fanxing-ren', frames: [110,112,114,116,118,119], fps: 12 },
+            pierce: true, mirrorBack: true, returnHit: true,
+            hit: { w: 100, h: 56, ox: 0, oy: 186 },
+            dmg: 16, kb: 420, kbY: 70, hitstop: 7, shake: 8, stun: .42,
+            // 旋转飞剑帧本身即飞行视觉；去程/返程命中时在 soul 身上各炸一道弧刃（回旋双段）。
+            hitFx: [
+              { sheet: 'e_xingmang-fangxing-jian', frames: [60,61,62,63,64], fps: 20, scale: 1.4, offY: 42, z: 56, fadeOut: .1 },
+            ],
+          },
         },
       ],
       fxScale: 1.5,
@@ -767,12 +835,13 @@
         hits: (s.hits && s.hits.length) ? s.hits : null,
         fx: (s.fx && s.fx.length) ? s.fx : null,
         sfx: (s.sfx && s.sfx.length) ? s.sfx : null,
+        projectile: s.projectile || null,
       };
     });
   }
 
   /**
-   * 把招式编译成按时间排序的事件表（hit / fx / sfx / rush），运行期按 aiT 依次触发。
+   * 把招式编译成按时间排序的事件表（hit / fx / projectile / sfx / rush），运行期按 aiT 依次触发。
    * 这里只做「结构」展开（帧号区间 → 帧数组），伤害/击退等仍保留 undefined 交给出招瞬间读取，
    * 这样 BOSS 狂暴改数值后不需要重新编译。
    */
@@ -797,7 +866,8 @@
        arc = 是否叠「动作条里的挥击特效帧」：默认只第一段（i===0，即 hits[0]，通常也是 at 最小的那段）叠，避免多段招每段都刷同一条金光；
          段内可写 arc:false 关掉，或给后面段写 arc:true 强制叠。
          不叠的段通常改用 fx 事件里显式指定的刀光（如三连斩后两段用 shangsword）。 */
-    const hitDefs = atk.hits || [{}];
+    // 配了 projectile 且没显式写 hits 的招式靠投射物自己判定，不再生成本体近身判定
+    const hitDefs = atk.hits || (atk.projectile ? [] : [{}]);
     hitDefs.forEach(function (def, i) {
       events.push({
         // t / arc 属于「时序与结构」，编译期就算死（狂暴不会改它们）
@@ -845,7 +915,40 @@
       });
     });
 
-    // ③ sfx → 音效事件
+    // ③ projectile → 投射物事件。配置可写一枚（对象）或多枚（数组），共用同一条时间轴。
+    //   from/to 在此展开成帧数组；hits[] 多段判定、pierce/returnHit 字段透传，首版星芒只填一枚且不用这些。
+    if (atk.projectile) {
+      const defs = Array.isArray(atk.projectile) ? atk.projectile : [atk.projectile];
+      defs.forEach(function (def) {
+        const sheetObj = RB.Assets.sheet(def.sheet);
+        const frameCount = sheetObj ? sheetObj.cols * sheetObj.rows : 0;
+        let frames = def.frames || null;
+        if (!frames) {
+          const from = def.from || 0;
+          const to = def.to === undefined ? frameCount - 1 : def.to;
+          frames = [];
+          for (let f = from; f <= to; f++) frames.push(f);
+        }
+        events.push({
+          kind: 'projectile', t: def.at === undefined ? 0 : def.at,
+          sheet: def.sheet, frames: frames, fps: def.fps || 12,
+          scale: def.scale, baseFace: def.baseFace, blend: def.blend, z: def.z,
+          offX: def.offX || 0, offY: def.offY || 0,
+          speed: def.speed, maxDist: def.maxDist, life: def.life, returnSpeed: def.returnSpeed,
+          returnOffX: def.returnOffX || 0, returnOffY: def.returnOffY || 0, catchTime: def.catchTime,
+          hit: def.hit || null,
+          dmg: def.dmg, kb: def.kb, kbY: def.kbY, hitstop: def.hitstop, shake: def.shake, stun: def.stun,
+          pierce: !!def.pierce, hits: def.hits || null, returnHit: !!def.returnHit,
+          mirrorBack: !!def.mirrorBack,
+          catchFrames: def.catchFrames || null, catchFps: def.catchFps,
+          hitFx: def.hitFx || null, trailFx: def.trailFx || null, trailStartDist: def.trailStartDist || 0,
+          ownerFly: def.ownerFly || null, ownerCatch: def.ownerCatch || null,
+          type: def.type || 'enemy',
+        });
+      });
+    }
+
+    // ④ sfx → 音效事件
     (atk.sfx || []).forEach(function (def) {
       events.push({ kind: 'sfx', t: def.at || 0, key: def.key, vol: def.vol });
     });
@@ -897,6 +1000,7 @@
       this.testAtk = -1;                   // 测试面板：-1=正常选招，>=0=指定招，-2=按顺序轮换
       this._testSeq = 0;                   // 顺序轮换的游标
       this._scIdx = 0;                     // 事件表游标：attack 状态里按 aiT 单调扫 scripts[atkI] 的指针，每触发一个事件 +1
+      this._projRecoverT = 0;              // 飞剑归位后的收势锁：>0 期间守住 projCatch 帧不切 idle，播完才交还待机
       this.rangeDefault = T.range * .86;   // 「接近距离」：没有任何招可出（或玩家距离全在招式范围外）时，追到这个距离内就停步侧移绕圈；单招敌人直接用它当站位距离
       this._buildClips();
       this.setState('idle');
@@ -1049,6 +1153,18 @@
           return;
         }
       }
+      // 飞剑未归位：本体定在御剑收势帧，不做 AI 迁移也不切带剑的待机/走路图，避免两把剑同屏
+      if (this._activeProjectile && !this._activeProjectile.remove) {
+        this.vx = U.approach(this.vx, 0, 1800 * dt);
+        return;
+      }
+      // 飞剑归位后的收势：守住「剑竖回身前」帧播完，避免残影手瞬间切回 idle 的突兀感
+      if (this._projRecoverT > 0) {
+        this._projRecoverT -= dt;
+        this.vx = U.approach(this.vx, 0, 1800 * dt);
+        if (this._projRecoverT <= 0) { this._projRecoverT = 0; this.play('idle'); }
+        return;
+      }
       this.aiT += dt;
       const dx = p.x - this.x;
       const adx = Math.abs(dx); // 与玩家的水平距离：选招、走位、侧移全看它
@@ -1139,8 +1255,9 @@
             // 各招独立冷却（比全局冷却更长），避免同一招连续复读
             if (this.attacks.length > 1) this._atkCd[this.atkI] = A.cd * U.rand(1.8, 2.6);
             this.vx = 0;
-          } else if (this.animDone) {
-            this.play('idle');         // 动画播完 → 收回待机姿态
+          } else if (this.animDone && !(this._activeProjectile && !this._activeProjectile.remove)) {
+            // 飞剑还在飞时不切回带剑的待机图，避免本体与飞剑两把剑同屏；归位后再收回待机姿态
+            this.play('idle');
           }
           break;
         }
@@ -1197,6 +1314,8 @@
       if (this.testAtk === -2) this._testSeq++;   // 顺序轮换：放完这一招，下次轮到下一招
       this._scIdx = 0;
       this.ai = 'windup'; this.aiT = 0;
+      // 进前摇即刹停：清掉 chase 追击/侧移残留速度，避免起手动画期间本体向前/向后滑步
+      this.vx = 0;
       const W = A.windup;
       this.play(this._atkClip, true);     // 攻击动作条从第 0 帧起播（含起手前摇）
       // 预警红光
@@ -1223,9 +1342,7 @@
             scale: ev.scale === undefined ? this.scale : ev.scale,   // 缺省与本体同缩放 → 与动作条对齐
             alpha: ev.alpha, blend: ev.blend,
             z: ev.z === undefined ? 54 : ev.z,
-            // 默认继承本体的素材基线朝向：同表特效与角色帧共用坐标系，朝向必须与本体一致。
-            // 过去 Fx.on 与 SpriteFx 各乘一次 baseFace 互相抵消，导致朝左素材的特效方向一直是反的；现已只乘一次。
-            // 跨表特效若素材朝向不同，可用 baseFace 显式覆盖。
+            // fx 有 baseFace 就用它，否则沿用当前正在播放的 anim 的 baseFace
             baseFace: ev.baseFace === undefined
               ? ((this.anim && this.anim.clip && this.anim.clip.baseFace) || 1)
               : ev.baseFace,
@@ -1237,6 +1354,30 @@
             // 不跟随：坐标只在生成时算一次，钉在出手瞬间的位置（地面冲击波这类不该跟着跑的特效）
             Fx.add(new RB.SpriteFx(ev.sheet, this.x + this.face * ev.offX, this.y + ev.offY,
               Object.assign(o, { flip: this.face })));
+          }
+          break;
+        }
+        case 'projectile': {            // 飞剑：生成一枚独立投射物，交给 world.projectiles 驱动
+          const proj = new RB.Projectile({
+            x: this.x + this.face * ev.offX, y: this.y + ev.offY,
+            face: this.face, dir: this.face, scale: ev.scale === undefined ? this.scale : ev.scale,
+            owner: this, sheet: ev.sheet, frames: ev.frames, fps: ev.fps,
+            baseFace: ev.baseFace, blend: ev.blend, z: ev.z,
+            speed: ev.speed, maxDist: ev.maxDist, life: ev.life, returnSpeed: ev.returnSpeed,
+            returnOffX: ev.returnOffX, returnOffY: ev.returnOffY, catchTime: ev.catchTime,
+            hit: ev.hit, pierce: ev.pierce, returnHit: ev.returnHit, mirrorBack: ev.mirrorBack,
+            catchFrames: ev.catchFrames, catchFps: ev.catchFps,
+            hitFx: ev.hitFx, trailFx: ev.trailFx, trailStartDist: ev.trailStartDist,
+            ownerFly: ev.ownerFly, ownerCatch: ev.ownerCatch,
+            hitParams: {
+              dmg: ev.dmg, kb: ev.kb, kbY: ev.kbY, hitstop: ev.hitstop,
+              shake: ev.shake, stun: ev.stun, type: ev.type,
+            },
+          });
+          proj.spawnHit();              // 去程判定框，owner 指回本体
+          if (this.world && this.world.projectiles) {
+            this.world.projectiles.push(proj);
+            this._activeProjectile = proj;   // 飞剑未归位前，本体不切回带剑的待机图
           }
           break;
         }
@@ -1288,8 +1429,18 @@
       Snd.play('slash', { vol: .45 });
     }
 
+    /** 清掉自己放出的飞剑：被打断、死亡、换关时调用 */
+    _clearProjectiles() {
+      if (!this.world || !this.world.projectiles) return;
+      const ps = this.world.projectiles;
+      for (let i = ps.length - 1; i >= 0; i--) if (ps[i].owner === this) ps.splice(i, 1);
+      this._activeProjectile = null;
+      this._projRecoverT = 0;   // 强制清剑时一并解除收势锁，避免打断后卡在收势帧
+    }
+
     onParried(player) {
       // 被弹反：大硬直 + 破防
+      this._clearProjectiles();
       this.ai = 'stagger'; this.aiT = 0;
       this.staggerT = 1.25;
       this.play('stagger', true);
@@ -1304,6 +1455,7 @@
       // 打断当前动作
       if (this.ai === 'windup' || this.ai === 'attack') {
         if (dmg > this.maxHp * .06 || fromBehind || atk.type === 'skill' || atk.type === 'heavy') {
+          this._clearProjectiles();
           this.ai = 'idle'; this.aiT = 0; this.cd = U.rand(.25, .7);
           this.activeHits.length = 0;
           this.tintColor = null; this.tintT = 0;
