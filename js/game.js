@@ -55,6 +55,7 @@
         title: $('title'), help: $('help'), pause: $('pause'), over: $('over'),
         overTitle: $('overTitle'), overQuote: $('overQuote'), overStats: $('overStats'),
         banner: $('sceneBanner'), bannerText: $('bannerText'), bannerSub: $('bannerSub'),
+        testPanel: $('testPanel'),
       };
       $('btnStart').onclick = () => { Snd.resume(); Snd.play('uiok'); this.startRun(); };
       $('btnHelp').onclick = () => { Snd.play('ui'); this.el.title.classList.add('hidden'); this.el.help.classList.remove('hidden'); };
@@ -70,9 +71,14 @@
     /** 招式测试面板：填充敌人/招式下拉，绑定切换；面板在测试波次时显示 */
     _initTestPanel() {
       const $ = id => document.getElementById(id);
-      const panel = $('testPanel'), es = $('testEnemySel'), as = $('testAtkSel'), btn = $('testSwitchBtn'), heal = $('testHealBtn'), mp = $('testMpBtn'), exit = $('testExitBtn');
+      const panel = this.el.testPanel;   // 面板容器，update里每帧update它的显隐（所以要存在this.el）
+      const es = $('testEnemySel');      // 敌人下拉框
+      const as = $('testAtkSel');        // 招式下拉框（随敌人联动）
+      const btn = $('testSwitchBtn');    // 「切换」按钮：重刷敌人并指定招式
+      const heal = $('testHealBtn');     // 「一键满血」按钮
+      const mp = $('testMpBtn');         // 「一键满气」按钮
+      const exit = $('testExitBtn');     // 「退出测试」按钮：清场并接回剧情
       if (!panel || !es || !as || !btn) return;
-      this._testPanel = panel;
       // 敌人下拉：只列正式关卡里真正出场的敌人，测试波次不算
       const used = new Set();
       (RB.CHAPTERS || []).forEach(ch => (ch.waves || []).forEach(w => {
@@ -371,7 +377,6 @@
         const e = this.enemies[i];
         e.update(worldDt, w);
         e.updateHits(worldDt, [this.player], (atk, target) => {
-          // 测试波次照常扣血（血量保底 1 点），走正常受击/飘字流程。
           target.receiveHit(atk);
         });
         if (e.remove) this.enemies.splice(i, 1);
@@ -424,7 +429,7 @@
       Post.update(dt);
       UI.update(dt, { player: this.player, enemies: this.enemies, level: this.level });
       // 招式测试面板：仅在测试波次显示
-      if (this._testPanel) this._testPanel.classList.toggle('hidden', !this._inTestWave());
+      if (this.el.testPanel) this.el.testPanel.classList.toggle('hidden', !this._inTestWave());
 
       // 音效强度
       Snd.setIntensity(U.clamp(this.enemies.filter(e => !e.dead).length / 5, 0, 1));

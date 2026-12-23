@@ -323,8 +323,7 @@
     on(sheetKey, ent, o) {
       o = o || {};
       o.follow = ent;
-      // flip = 实体逻辑朝向 × 特效素材基线朝向。基线朝向由 SpriteFx 构造统一处理，
-      // 这里只传逻辑朝向，避免 baseFace 在两处各乘一次、互相抵消。
+      // flip = 实体逻辑朝向 × 特效素材基线朝向。基线朝向由 SpriteFx 构造统一处理，这里只传逻辑朝向
       o.flip = ent.face;
       return this.add(new SpriteFx(sheetKey, ent.x, ent.y, o));
     },
