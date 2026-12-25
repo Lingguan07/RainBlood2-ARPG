@@ -74,7 +74,7 @@
           anim: { sheet: 'e_tieguishuanghong', from: 45, to: 52, fps: 8 },
           dmg: 20, windup: .62, active: .12, recover: .58, cd: .55,
           maxRange: 132, standRange: 113,
-          hits: [{ at: .04, arc: false, kb: 420, hitstop: 5, shake: 6, stun: .42 }],
+          hits: [{ at: .04, kb: 420, hitstop: 5, shake: 6, stun: .42 }],
           fx: [{ at: .06, sheet: 'e_tieguishuanghong', frames: [53], fps: 14, scale: 1.3, offX: 104, offY: 88 }],
           sfx: [{ at: .04, key: 'hitbig', vol: .45 }],
         },
@@ -88,9 +88,9 @@
             { at: .12, sheet: 'e_tieguizhenlie', frames: [29, 31, 33, 35, 37, 39, 41, 43], fps: 18, scale: 1.6, z: 55, blend: 'source-over' },
           ],
           hits: [
-            { at: .02, arc: false, kb: 380, hitstop: 6, shake: 8, stun: .4 },
-            { at: .12, arc: false, dmg: 19, kb: 480, kbY: 300, hitstop: 8, shake: 10, stun: .55 },
-            { at: .3, arc: false, dmg: 25, kb: 380, kbY: 220, hitstop: 8, shake: 10, stun: .55 },
+            { at: .02, kb: 380, hitstop: 6, shake: 8, stun: .4 },
+            { at: .12, dmg: 19, kb: 480, kbY: 300, hitstop: 8, shake: 10, stun: .55 },
+            { at: .3, dmg: 25, kb: 380, kbY: 220, hitstop: 8, shake: 10, stun: .55 },
           ],
           sfx: [{ at: .04, key: 'explode', vol: .55 }, { at: .12, key: 'hitbig', vol: .5 }, { at: .3, key: 'explode', vol: .55 }],
         },
@@ -144,7 +144,7 @@
             { at: .07, sheet: 'e_shanzeiaction2', frames: [7, 8, 9], fps: 10 }, // 第二段刀光（帧3）开始时同时出血刃
           ],
           // 命中判定放在攻击态起点；关掉默认挥击叠层，刀光由上面的 fx 单独给出
-          hits: [{ at: 0, arc: false }],
+          hits: [{ at: 0 }],
           dmg: 15, windup: .48, active: .11, recover: .4, cd: .42,
           maxRange: 132, standRange: 113,
         },
@@ -197,9 +197,9 @@
           maxRange: 260, standRange: 210,
           // 两段各自独立结算：第一段是近身刺击，击退压低；第二段是飞出去的蓝剑气，判定框放到更远的身前，击退加大。
           hits: [
-            { at: .12, dmg: 14, kb: 60, kbY: 0, hitstop: 8, shake: 8, arc: false },
-            { at: .4, dmg: 16, kb: 500, kbY: 100, hitstop: 12, shake: 10, arc: false,
-              // 判定框覆盖身前 0~300 像素（中心 150、宽 300），贴着木小魁的目标也能吃到第二段。
+            { at: .12, dmg: 14, kb: 60, kbY: 0, hitstop: 8, shake: 8 },
+            { at: .4, dmg: 16, kb: 500, kbY: 100, hitstop: 12, shake: 10,
+              // 判定框覆盖身前 0~300 像素（中心 150、宽 300），贴着沐小葵的目标也能吃到第二段。
               hit: { w: 300, h: 140, ox: 150, oy: 96 } },
           ],
           fx: [
@@ -236,7 +236,7 @@
           // 前摇结束时动作大约走到第 7 格，第 9 格挥爪正好命中。
           // 判定和刀气都在命中点触发，刀气取三格（21~23）。
           fx: [{ at: .12, sheet: 'e_yingmeiaction', frames: [21, 22, 23], fps: 16, z: 55, blend: 'lighter', offX: 36 }],
-          hits: [{ at: .12, dmg: 18, kb: 380, kbY: 60, arc: false }],
+          hits: [{ at: .12, dmg: 18, kb: 380, kbY: 60 }],
         },
       ],
       fxScale: 1.35,
@@ -273,9 +273,8 @@
       hit: { w: 168, h: 140, ox: 84, oy: 94 },
       sheets: { idle: 'baijianke_idle', walk: 'baijianke_walk', hurt: 'baijianke_atk', miss: 'baijianke_miss' },
       idleFps: 6.4, walkFps: 8.3, atkFps: 18,
-      // 普攻取 action 表 0~7 格完整拔刀挥砍，命中时叠一帧刀光（13 格，偏玩家侧）；疾斩取 0~4 格冲刺斩；腾斩取 action2 表 0~4 格跃起挥刀。
       attacks: [
-        { // 普攻：0~1 格拔刀起手、2~4 格挥砍、5~7 格收势；命中叠同表 13 格单帧刀光，offX:180 偏向玩家侧、offY:40 往下压。
+        { // 普攻：0~1 格拔刀起手、2~4 格挥砍、5~7 格收势；命中叠 13 格单帧刀光，offX:180 偏向玩家侧、offY:40 往下压。
           id: 'slash', weight: 4,
           anim: { sheet: 'e_baijianke_action', to: 7, fps: 10 },
           fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [13], fps: 12, offX: 180, offY: 40, z: 55, blend: 'lighter' }],
@@ -288,7 +287,7 @@
           anim: { sheet: 'e_baijianke_action', to: 4, fps: 6 },
           dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
           maxRange: 152, standRange: 130,
-          hits: [{ at: .04, arc: false }],
+          hits: [{ at: .04 }],
           // 刀气按 10/11 斩击圈 → 13 横向光条 → 16/17/18/19 白刃月牙逐格铺开；14 金环、15 红斩不用。
           // offX:160，baseFace:-1，偏向玩家侧，避免刃光右缘盖回自己身上。
           fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [10, 11, 13, 16, 17, 18, 19], fps: 12, offX: 160, z: 55, blend: 'lighter', baseFace: -1 }],
@@ -300,7 +299,7 @@
           anim: { sheet: 'e_baijianke_action2', to: 4, fps: 6 },
           dmg: 15, windup: .4, active: .1, recover: .33, cd: .5,
           maxRange: 152, standRange: 130,
-          hits: [{ at: .04, arc: false }],
+          hits: [{ at: .04 }],
           // action2 表 13/14 是空图；刀气取 action 表 10/11/13/16/17/18/19 白刃序列，offX:160，baseFace:-1，偏向玩家侧。
           fx: [{ at: .04, sheet: 'e_baijianke_action', frames: [10, 11, 13, 16, 17, 18, 19], fps: 12, offX: 160, z: 55, blend: 'lighter', baseFace: -1 }],
           rush: { at: 0, vx: 190 },
@@ -459,14 +458,14 @@
       sheets: { idle: 'zangwudi_idle', walk: 'zangwudi_walk', hurt: 'zangwudi_atk', miss: 'zangwudi_miss' },
       idleFps: 4.2, walkFps: 8.3, atkFps: 12,
       attacks: [
-        { // 常规斩：只取 0~21 格拔刀挥斩；22~28 黑手与 29~34 爆裂帧已交给「裂骨」，不再重复播。
+        { // 常规斩：只取 0~21 格拔刀挥斩
           id: 'slash', weight: 4,
           anim: { sheet: 'e_zangwudiaction', to: 21, fps: 19 },
           dmg: 30, windup: .78, active: .16, recover: .62, cd: .5,
           maxRange: 250, standRange: 210,
           hits: [{ at: 0, kb: 480, kbY: 60 }],
         },
-        { // 月牙：角色只有 60/61 两格挥刀，重复播放拉长动作；62~69 格是黑色月牙弧；71~89 格白烟爆裂不用。
+        { // 月牙：角色只有 60/61 两格挥刀，重复播放拉长动作；62~69 格是黑色月牙弧
           id: 'moonSlash', label: '月 牙', weight: 1,
           anim: { sheet: 'e_zangwudiaction', frames: [60, 60, 60, 61, 61, 61], fps: 9 },
           dmg: 24, windup: .6, active: .16, recover: .5, cd: .7,
@@ -476,14 +475,14 @@
             { at: .06, sheet: 'e_zangwudiaction', from: 62, to: 69, fps: 14, scale: 1.6, offX: 150, offY: -160, z: 56, blend: 'source-over' },
           ],
         },
-        { // 怒冲：只取 5~12 格低身突进，不再借用含黑手的 0~28 整条动作；命中时击飞。
+        { // 怒冲：只取 5~12 格低身突进，命中时击飞。
           id: 'charge', label: '怒 冲', weight: 1,
           anim: { sheet: 'e_zangwudiaction', frames: [5, 6, 7, 8, 9, 10, 11, 12], fps: 20 },
           hit: { w: 240, h: 300, ox: 60, oy: 150 },
           dmg: 34, windup: .12, active: .28, recover: .38, cd: 1.1,
           maxRange: 400, standRange: 200,
           rush: { at: 0, vx: 720 },
-          hits: [{ at: .1, dmg: 34, kb: 700, kbY: 380, hitstop: 9, shake: 14, stun: .7, life: .5, arc: false }],
+          hits: [{ at: .1, dmg: 34, kb: 700, kbY: 380, hitstop: 9, shake: 14, stun: .7, life: .5 }],
           sfx: [{ at: .1, key: 'dash', vol: .8 }],
         },
         { // 裂骨：本体起手收手 0~17 在前摇走完；黑手 22~28 与点/环/爆裂 29~34 两组帧都搬成 fx 播；五段挑飞只向上、不水平击退。
@@ -493,11 +492,11 @@
           dmg: 26, windup: .86, active: .8, recover: .42, cd: 1.25,
           maxRange: 250, standRange: 210,
           hits: [
-            { at: .4, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .48, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .56, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .64, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
-            { at: .72, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1, arc: false },
+            { at: .4, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1 },
+            { at: .48, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1 },
+            { at: .56, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1 },
+            { at: .64, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1 },
+            { at: .72, dmg: 26, kb: 0, kbY: 420, hitstop: 6, shake: 8, stun: .6, life: .1 },
           ],
           fx: [
             // 横向黑影斜掠：23 单独多停几帧，确保看得见
@@ -546,11 +545,11 @@
           fx: [{ at: 0, sheet: 'e_changhongaction', from: 19, to: 31, fps: 11, z: 55, blend: 'lighter', baseFace: 1 }],
           // 五段判定都在招式时间内：伤害 8、9、9、10、10；击退 50、50、50、60、360，末段 kbY:60。
           hits: [
-            { at: 0, dmg: 8, kb: 50, arc: false },
-            { at: .12, dmg: 9, kb: 50, arc: false },
-            { at: .24, dmg: 9, kb: 50, arc: false },
-            { at: .36, dmg: 10, kb: 60, arc: false },
-            { at: .48, dmg: 10, kb: 360, kbY: 60, arc: false },
+            { at: 0, dmg: 8, kb: 50 },
+            { at: .12, dmg: 9, kb: 50 },
+            { at: .24, dmg: 9, kb: 50 },
+            { at: .36, dmg: 10, kb: 60 },
+            { at: .48, dmg: 10, kb: 360, kbY: 60 },
           ],
         },
       ],
@@ -620,7 +619,7 @@
           dmg: 18, windup: .5, active: .14, recover: .5, cd: .8,
           maxRange: 170, standRange: 140,
           fx: [{ at: 0, sheet: 'e_yancuiattack', frames: [14, 15, 16, 17, 18, 19], fps: 22, scale: 1.1, offX: 70, offY: -90, z: 55, blend: 'lighter' }],
-          hits: [{ at: 0, dmg: 18, kb: 390, arc: false }],
+          hits: [{ at: 0, dmg: 18, kb: 390 }],
         },
       ],
       fxScale: 1.5,
@@ -640,7 +639,7 @@
           dmg: 20, windup: .2, active: .2, recover: .46, cd: .62,
           maxRange: 146, standRange: 124,
           rush: { at: 0, vx: 230 },
-          hits: [{ at: 0, arc: false }],
+          hits: [{ at: 0 }],
         },
       ],
       fxScale: 1.5,
@@ -669,7 +668,7 @@
           maxRange: 168, standRange: 140, weight: 2,
           // 火焰只取爆发最盛的 55/56 两格，跟命中同步出现。
           fx: [{ at: 0, sheet: 'e_sunaction2', frames: [55, 56], fps: 12, z: -1, blend: 'source-over' }],
-          hits: [{ at: 0, dmg: 25, kb: 500, kbY: 160, arc: false, life: .5 }],
+          hits: [{ at: 0, dmg: 25, kb: 500, kbY: 160, life: .5 }],
         },
         { // 拔炎：sundrawsword 表 0~7 格角色拔刀，8~14 格是火焰剑气。
           id: 'drawFlame', label: '拔 炎',
@@ -733,7 +732,7 @@
             { at: .06, sheet: 'e_biaoshi14action', frames: [11,12], fps: 16, z: 55, blend: 'lighter', baseFace: -1 },
             { at: .10, sheet: 'e_biaoshi14action', frames: [28,29], fps: 16, z: 55, blend: 'lighter', baseFace: -1 },
           ],
-          hits: [{ at: .06, dmg: 20, kb: 440, kbY: 70, arc: false }],
+          hits: [{ at: .06, dmg: 20, kb: 440, kbY: 70 }],
         },
         { // 追风连斩：39/42~49 格站立拔刀挥刀，50~54 格腾空挥砍。
           // 40~41 格是蓝月牙特效，本体动画跳过。
@@ -750,7 +749,7 @@
             { at: .52, sheet: 'e_biaoshi14action', frames: [55,56,57], fps: 18, z: 55, blend: 'lighter', baseFace: -1 },
           ],
           // 第一段击退 60，第二段击退 460；两段间隔 .52 秒，末段保留击飞。
-          hits: [{ at: .04, kb: 60 }, { at: .52, dmg: 22, kb: 460, kbY: 80, arc: false }],
+          hits: [{ at: .04, kb: 60 }, { at: .52, dmg: 22, kb: 460, kbY: 80 }],
         },
       ],
       fxScale: 1.4,

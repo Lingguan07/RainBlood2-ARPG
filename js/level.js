@@ -219,6 +219,7 @@
       // 测试波次不推进：敌人打死后仍停在本波，方便面板继续切换观察
       const cur = this.data.waves[this.waveIdx];
       if (cur && cur._test) return;
+      
       const alive = this.spawned.filter(e => !e.remove && !e.dead);
       if (alive.length === 0) {
         this.battleOn = false;

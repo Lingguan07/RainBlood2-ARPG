@@ -10,7 +10,7 @@
   // 测试波次里血条照常扣，但血量保底 1 点不会死；控制台可实时切换 RB.TEST_GOD。
   RB.TEST_GOD = true;
   function isTestGod() {
-    return !!RB.TEST_GOD && !!(RB.Game && typeof RB.Game._inTestWave === 'function' && RB.Game._inTestWave());
+    return !!RB.TEST_GOD && !!(RB.Game && RB.Game._inTestWave());
   }
   /** 测试波次扣血后保底 1 点：血条会掉，但不会触发死亡 */
   function clampTestHp(p) {
