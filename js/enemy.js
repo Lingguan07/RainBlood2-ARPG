@@ -46,7 +46,7 @@
                              at = 进入判定阶段后的秒数；arc=false 可关掉「叠加动作条特效帧」
                              （段内写的 dmg/kb/... 只覆盖这一段，没写的回落到招式级 → 再回落到默认公式）
        fx                    [{ at, sheet, frames | from,to, fps, scale, offX, offY, alpha, blend, z, follow }] 附加特效
-                             at = 进入判定阶段后的秒数，配置多少就多少，不会自动对齐命中
+                             at = 进入判定阶段后的秒数
                              follow（默认 true）= 特效是否跟随本体：
                                true  → 每帧按本体当前位置重算坐标（offX 会 *face：朝右 +1/朝左 -1）
                                        即偏移始终朝「身前」
@@ -133,7 +133,7 @@
       hit: { w: 132, h: 140, ox: 66, oy: 92 },
       sheets: { idle: 'shanzei2_idle', walk: 'shanzei2_walk', hurt: 'shanzei2_atk', miss: 'shanzei2_miss' },
       idleFps: 6, walkFps: 10, atkFps: 16,
-      // 本体只播有角色的 0/2/4/5（挥砍途中不消失）；特效按录屏时序：挥刀先出第二帧刀光，命中再出血刃，都取自同一张表。
+      // 本体只播有角色的 0/2/4/5（挥砍途中不消失）；特效：挥刀先出刀光，刀光后出血刃
       attacks: [
         { // 普攻
           id: 'slash', weight: 1,
@@ -1068,7 +1068,7 @@
         }
 
         // ②【输出·本体动画】anim.frames 显式排帧序（先过渡再动作），没写才按 from..to 展开；
-        //   展开成帧数组注册成 clip，由 play(this._atkClip) 播放（hold:1 = 播完定格末帧）
+        //   展开成帧数组body
         const body = [];
         if (anim.frames && anim.frames.length) {
           for (let f of anim.frames) body.push(f);
@@ -1079,17 +1079,22 @@
             body.push(f);
           }
         }
+        // 把body注册成clip，可由 play(this._atkClip) 播放（hold:1 = 播完定格末帧）
         this.clip(key, anim.sheet, body, anim.fps * mul, {
           loop: false, hold: 1, offsetY: anim.offsetY || 0,
           baseFace: anim.baseFace !== undefined ? (anim.baseFace === -1 ? -1 : 1) : baseFaceOf(this.T, anim.sheet),
         });
 
         // ③【输出·特效帧】同表后半段的纯刀光/特效，命中瞬间单独叠加。没配 fxFrom 就标 null 并收工。
-        if (anim.fxFrom === undefined) { this._atkFx[i] = null; return; }
-        const fx = [];
-        const last = anim.fxTo === undefined ? sheet.cols * sheet.rows - 1 : anim.fxTo;  // 不写 fxTo 则取到表尾
-        for (let f = anim.fxFrom; f <= last; f++) fx.push(f);
-        this._atkFx[i] = { sheet: anim.sheet, frames: fx };
+        if (anim.fxFrom === undefined) { 
+          this._atkFx[i] = null; 
+          return; 
+        } else {
+          const fx = [];
+          const last = anim.fxTo === undefined ? sheet.cols * sheet.rows - 1 : anim.fxTo;  // 不写 fxTo 则取到表尾
+          for (let f = anim.fxFrom; f <= last; f++) fx.push(f);
+          this._atkFx[i] = { sheet: anim.sheet, frames: fx };
+        }
       });
     }
 
