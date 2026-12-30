@@ -314,10 +314,8 @@
       body: 98, kbRes: .92, mpGain: 7,
       hit: { w: 156, h: 148, ox: 78, oy: 100 },
       sheets: { idle: 'xingmang_idle', walk: 'xingmang_walk', hurt: 'xingmang_atk', miss: 'xingmang_miss' },
-      // walkFps=33：引擎 anim.speed=clamp(vx/170,...) 使每动画帧位移恒=170/walkFps，与移动速度无关。
-      // 星芒 walk 图 8帧对应一个迈步，脚摆动约20.5源px×scale1.98≈40.6px屏幕步幅，每帧约5px；
-      // walkFps=33 对应每帧位移≈5px，身体平移与脚的迈步节奏一致。
-      // speed=190 为本体移动速度，动画步频随 anim.speed 自适应同步。
+      // walkFps=33：anim.speed=vx/170 使每个动画帧身体位移恒为 170/33≈5px，
+      // 与 walk 图 8 帧一迈步的脚部位移（20.5源px×1.98/8≈5px）对齐，避免滑步。
       idleFps: 6.6, walkFps: 33, atkFps: 18,
       // 星芒站在原地操纵剑，素材拆两张表：
       //   fanxing-ren = 角色动作（举剑、挥手、收势）；fangxing-jian = 纯飞剑特效（只有剑）。
@@ -1085,15 +1083,15 @@
           baseFace: anim.baseFace !== undefined ? (anim.baseFace === -1 ? -1 : 1) : baseFaceOf(this.T, anim.sheet),
         });
 
-        // ③【输出·特效帧】同表后半段的纯刀光/特效，命中瞬间单独叠加。没配 fxFrom 就标 null 并收工。
+        // ③【输出·特效帧序列】同表后半段的纯刀光/特效，命中瞬间单独叠加。没配 fxFrom 就标 null 并收工。
         if (anim.fxFrom === undefined) { 
           this._atkFx[i] = null; 
           return; 
         } else {
-          const fx = [];
+          const fxFrames = [];   // 命中瞬间叠加播放的特效帧序列（帧号数组）
           const last = anim.fxTo === undefined ? sheet.cols * sheet.rows - 1 : anim.fxTo;  // 不写 fxTo 则取到表尾
-          for (let f = anim.fxFrom; f <= last; f++) fx.push(f);
-          this._atkFx[i] = { sheet: anim.sheet, frames: fx };
+          for (let f = anim.fxFrom; f <= last; f++) fxFrames.push(f);
+          this._atkFx[i] = { sheet: anim.sheet, frames: fxFrames };
         }
       });
     }
